@@ -13,7 +13,7 @@ import { animateScoreMeter, renderScoreMeter } from "../components/scoreMeter.js
 import { renderVoiceMap } from "../components/voiceMap.js";
 import { findExercise } from "../content/exercises.js";
 import { PHRASES } from "../content/phrases.js";
-import { announce, escapeHtml } from "../lib/dom.js";
+import { announce, escapeHtml, showOnly } from "../lib/dom.js";
 import { getProfile, saveSession } from "../lib/store.js";
 import { compareTakes, goalMessage } from "../lib/voice.js";
 
@@ -47,6 +47,7 @@ export function mountVoice(root, params) {
 
   function show(html, { tone = 1, getLevel } = {}) {
     root.innerHTML = html;
+    window.scrollTo(0, 0); // cada estado empieza arriba, sin heredar el scroll del anterior
     const canvas = root.querySelector(".stage-flower");
     if (canvas) flower = createFlower(canvas, { tone, getLevel });
   }
@@ -72,7 +73,7 @@ export function mountVoice(root, params) {
         <div class="stage-main">
           <h1>${exercise ? exercise.title : "Mi voz"}</h1>
           <p>Lee esto en voz alta, con calma, en un lugar silencioso.</p>
-          <blockquote class="phrase">${phrase()}</blockquote>
+          <blockquote class="phrase swap">${(exercise ? [exercise.phrase] : PHRASES).map((text) => `<span>${text}</span>`).join("")}</blockquote>
           <div class="actions">
             <button class="btn primary" id="record-btn" type="button">Grabar</button>
             ${exercise ? `<a class="btn" href="#/ejercicios?id=${exercise.id}">Ver los pasos</a>` : `<button class="btn" id="phrase-btn" type="button">Otra frase</button>`}
@@ -82,10 +83,11 @@ export function mountVoice(root, params) {
           ${renderGoalPicker("¿Qué percepción buscas?")}
         </div>
       </section>`);
+    showOnly(root.querySelector(".phrase"), exercise ? 0 : phraseIndex);
     on("#record-btn", () => requestConsent(root.querySelector(".actions"), startRecording));
     on("#phrase-btn", () => {
       phraseIndex = (phraseIndex + 1) % PHRASES.length;
-      root.querySelector(".phrase").textContent = phrase();
+      showOnly(root.querySelector(".phrase"), phraseIndex);
       announce(phrase());
     });
     wireUpload();
@@ -96,7 +98,8 @@ export function mountVoice(root, params) {
     if (requesting) return; // doble clic mientras el navegador pide permiso
     requesting = true;
     const button = root.querySelector("#record-btn");
-    button.textContent = "Esperando el micrófono";
+    button.textContent = "Espera"; // corto a propósito: uno largo empuja los demás botones
+    announce("Esperando el micrófono.");
     let created;
     try {
       created = await createRecorder();

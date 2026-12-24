@@ -43,6 +43,7 @@ export function mountLive(root) {
           <p class="note">El audio se analiza en el momento y no se guarda.</p>
         </div>
       </section>`;
+    window.scrollTo(0, 0);
     flower = createFlower(root.querySelector(".stage-flower"));
     root.querySelector("#start-btn").addEventListener("click", () => requestConsent(root.querySelector(".actions"), start));
     wireGoalPicker(root);
@@ -55,7 +56,7 @@ export function mountLive(root) {
       <section class="wrap live">
         <div class="live-head">
           <canvas class="live-flower" aria-hidden="true"></canvas>
-          <p class="live-score"><span id="live-value">Escuchando</span><small id="live-hint">Tarda unos segundos en tener suficiente voz</small></p>
+          <p class="live-score"><span id="live-value">Escuchando</span><small id="live-hint">Necesita unos segundos de voz</small></p>
           <button class="btn primary" id="stop-btn" type="button">Detener</button>
         </div>
         <p class="alert" id="rest-note" role="status" hidden>Llevas cinco minutos. Poco y seguido funciona mejor que mucho de golpe: toma agua y descansa la voz.</p>
@@ -68,6 +69,7 @@ export function mountLive(root) {
           </div>
         </div>
       </section>`;
+    window.scrollTo(0, 0);
     flower = createFlower(root.querySelector(".live-flower"), { tone: 0.5, getLevel: () => level });
     graph = createLiveGraph(root.querySelector("#live-graph"));
     root.querySelector("#stop-btn").addEventListener("click", () => showReady());

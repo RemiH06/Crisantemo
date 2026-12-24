@@ -26,6 +26,42 @@ function groupShape(g) {
     <text class="map-zone-label" x="${cx}" y="${g.id === "femenina" ? cy - ry - 10 : cy + ry + 20}" text-anchor="middle">${g.label}</text>`;
 }
 
+// Cajas aproximadas de los textos, al tamaño que tienen en un teléfono (el mayor).
+const textBox = (text, x, y, anchor) => {
+  const width = text.length * 12;
+  const left = x - { start: 0, middle: width / 2, end: width }[anchor];
+  return { left, right: left + width, top: y - 19, bottom: y + 6 };
+};
+const overlap = (a, b) =>
+  Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+
+const ZONES = REFERENCE_GROUPS.map((g) => {
+  const [cx, cy] = [scaleX(g.resonance), scaleY(g.f0)];
+  const rx = scaleX(g.resonance + g.resonanceHz) - cx;
+  const ry = cy - scaleY(g.f0 * 2 ** g.f0Octaves);
+  const labelY = g.id === "femenina" ? cy - ry - 10 : cy + ry + 20;
+  return { label: textBox(g.label, cx, labelY, "middle"), area: { left: cx - rx, right: cx + rx, top: cy - ry, bottom: cy + ry } };
+});
+
+/** Lado donde la etiqueta de un punto estorba menos: a la derecha, a la
+ *  izquierda, arriba o abajo. Pisar otro texto o salirse pesa más que pisar una zona. */
+export function placeLabel(text, { x, y }, others = []) {
+  const options = [
+    { x: 16, y: 5, anchor: "start" },
+    { x: -16, y: 5, anchor: "end" },
+    { x: 0, y: -18, anchor: "middle" },
+    { x: 0, y: 34, anchor: "middle" },
+  ].map((side) => {
+    const box = textBox(text, x + side.x, y + side.y, side.anchor);
+    const outside = Math.max(0, PAD.left - box.left) + Math.max(0, box.right - W) + Math.max(0, -box.top) + Math.max(0, box.bottom - (H - PAD.bottom + 14)); // 14: donde empiezan los rótulos del eje
+    const dots = others.map((o) => ({ left: o.x - 8, right: o.x + 8, top: o.y - 8, bottom: o.y + 8 }));
+    const texts = [...ZONES.map((z) => z.label), ...dots].reduce((sum, b) => sum + overlap(box, b), 0);
+    const zones = ZONES.reduce((sum, z) => sum + overlap(box, z.area), 0);
+    return { ...side, box, cost: outside * 1e6 + texts * 20 + zones };
+  });
+  return options.reduce((best, o) => (o.cost < best.cost ? o : best));
+}
+
 /** points: [{features, label?, current?}]. El último marcado current va al frente. */
 export function renderVoiceMap({ points = [], caption }) {
   const ticks = PITCH_TICKS.map(
@@ -40,11 +76,11 @@ export function renderVoiceMap({ points = [], caption }) {
       // Si otra toma cae pegada a la actual, su etiqueta taparía el punto.
       const crowded = !current && focus && Math.abs(y - focus.y) < 28 && Math.abs(x - focus.x) < 130;
       const label = crowded ? "" : text;
-      const side = x > W * 0.7 ? { x: -16, anchor: "end" } : { x: 16, anchor: "start" };
+      const side = placeLabel(text, { x, y }, placed.filter((p) => p.x !== x || p.y !== y));
       return `
         <g class="map-point ${current ? "is-current" : ""}" transform="translate(${x} ${y})">
           <circle r="${current ? 10 : 6}" />
-          ${label ? `<text x="${side.x}" y="5" text-anchor="${side.anchor}">${label}</text>` : ""}
+          ${label ? `<text x="${side.x}" y="${side.y}" text-anchor="${side.anchor}">${label}</text>` : ""}
         </g>`;
     })
     .join("");

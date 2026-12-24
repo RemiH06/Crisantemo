@@ -1,6 +1,6 @@
 import { createFlower } from "../components/flower.js";
 import { renderVoiceMap } from "../components/voiceMap.js";
-import { escapeHtml } from "../lib/dom.js";
+import { announce, escapeHtml, showOnly } from "../lib/dom.js";
 import { getProfile } from "../lib/store.js";
 
 // Ejemplos ilustrativos para enseñar a leer el mapa, no grabaciones reales.
@@ -44,7 +44,7 @@ export function mountHome(root) {
         <div class="chips" role="group" aria-label="Ejemplos en el mapa">
           ${EXAMPLES.map((e, i) => `<button class="chip-btn" type="button" data-example="${i}">${e.button}</button>`).join("")}
         </div>
-        <p class="example-text" aria-live="polite"></p>
+        <div class="example-text swap">${EXAMPLES.map((e) => `<p>${e.text}</p>`).join("")}</div>
       </div>
       <div>
         <div class="example-map"></div>
@@ -86,10 +86,13 @@ export function mountHome(root) {
       points: [{ features: example.features, label: example.button, current: true }],
       caption: `Mapa de tono y resonancia con el ejemplo: ${example.button}.`,
     });
-    text.textContent = example.text;
+    showOnly(text, index);
     buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === index)));
   }
-  buttons.forEach((b, i) => b.addEventListener("click", () => show(i)));
+  buttons.forEach((b, i) => b.addEventListener("click", () => {
+    show(i);
+    announce(EXAMPLES[i].text);
+  }));
   show(0);
 
   return () => flower.stop();

@@ -93,7 +93,7 @@ export function mountGarden(root) {
     const exercise = findExercise(session.exercise);
     const slot = root.querySelector(".session-detail");
     slot.innerHTML = `
-      <p><strong>${fullDate(session.at)}</strong>${exercise ? `, ${exercise.title}` : ""}</p>
+      <p class="session-when"><strong>${fullDate(session.at)}</strong>${exercise ? exercise.title : ""}</p>
       <dl class="deltas">${Object.values(METRICS)
         .map((m) => `<div><dt>${m.label}</dt><dd>${Math.round(m.value(session))}<span>${m.unit}</span></dd></div>`)
         .join("")}</dl>

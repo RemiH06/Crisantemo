@@ -104,6 +104,7 @@ export function createFlower(canvas, { tone = 1, getLevel = () => 0, hero = fals
   }
 
   function onPointer(event) {
+    if (event.pointerType !== "mouse") return; // con el dedo se movería al desplazar la página
     const box = canvas.getBoundingClientRect();
     pointer[0] = Math.max(-1, Math.min(1, (event.clientX - box.left - box.width / 2) / box.width));
     pointer[1] = Math.max(-1, Math.min(1, (event.clientY - box.top - box.height / 2) / box.height));
