@@ -15,8 +15,6 @@ git pull
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-La primera copia llegó como archivo, no como clon: antes del primer `git pull` hay que cambiarla por un clon del repo y conservar el `.env`.
-
 **Despublicar:** borrar la ruta en Cloudflare, o `docker compose -f docker-compose.prod.yml down`, que apaga solo Crisantemo.
 
 **Revertir:** `git checkout <versión anterior>` y el mismo `up -d --build`. No hay base de datos que migrar.
