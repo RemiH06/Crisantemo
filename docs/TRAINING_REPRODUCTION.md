@@ -292,7 +292,19 @@ Regenerados los 3,000 ejemplos sintéticos decorrelacionados con esta lógica, m
 
 **Prueba dirigida al problema real:** un caso sintético de control con F0=340Hz + formantes masculinos + ruido normal (no la fonación limpia) dio 17.1; el mismo caso con la fonación anormalmente limpia confirmada en 4.14 dio 10.4, **más confiadamente masculino, no menos**. Confirma que el modelo no aprendió "F0 alto = masculino" a secas (seguiría usando los formantes con ruido normal), sino la combinación específica F0 extremo + fonación limpia como señal adicional masculina cuando coincide con formantes masculinos.
 
-**Pendiente de confirmar con la grabación real** (aún no se ha vuelto a probar "aguda actuada" contra este modelo exportado). Antes de esto, esa combinación real (342Hz, jitter 0.63%, shimmer 3.89%, HNR 26.06, formantes que resultan ser más bien neutros esta vez) puntuaba muy femenino; falta la prueba real para confirmar si cruza. `models/crisantemo_v1.joblib` ya está exportado con este cambio.
+**Confirmado con voz real:** el usuario volvió a probar el modelo exportado y lo describió como "se siente mucho mejor... de momento creo que el modelo está muy bueno". Versión marcada como 0.1.1 (`frontend/package.json`, `shared/pyproject.toml`, banner del README).
+
+## 4.16. Set de validación con voces reales de varias personas (`_dev_known_voices_eval.py`)
+
+Hasta esta sección, "voz real de prueba" siempre fue una sola persona (el usuario), con features pegadas a mano en `known_cases` del notebook cada vez que aparecía un caso nuevo. Eso deja dos huecos: no hay señal de si el modelo generaliza a otras voces, y cada verificación era manual, no reproducible.
+
+Estructura nueva, **local únicamente, nunca se sube al repo** (`training/data/known_voices/`, agregado a `.gitignore` junto con el reporte que genera): una carpeta por persona con nombre anónimo (`persona_a`, `persona_b`, ..., nunca nombres reales, mismo criterio que ya se usaba para los casos de prueba), y dentro archivos de audio con el prefijo `normal_`/`aguda_`/`grave_` según la categoría (3 de cada una sugeridas, no exigidas). `scripts/_dev_known_voices_eval.py` recorre esa carpeta, extrae features con el mismo `shared/acoustic_features` de siempre, corre el modelo exportado (`models/crisantemo_v1.joblib`) y escribe un reporte (`training/data/reports/known_voices_eval.md`, también gitignored) con el detalle por grabación y el promedio por persona/categoría.
+
+**Dos decisiones importantes:**
+1. **Es un set de validación, no de entrenamiento.** No se mezcla al pipeline 01-06: son muy pocas personas para eso, mezclarlas sobreajustaría el modelo a sus voces específicas (mismo problema que "más datos" en la sección 4.4) y perderíamos la única señal independiente de si el modelo generaliza de verdad.
+2. **El script no juzga qué score "debería" dar cada caso.** Solo cada persona sabe qué buscaba en su propia grabación (sobre todo en las categorías actuadas); el script reporta score + features clave (F0, F2-F1, HNR, jitter, shimmer) y deja la interpretación a quien lo corre, consistente con no asumir nada sobre la voz o identidad de nadie.
+
+Antes de grabar a alguien más que uno mismo, pedir su consentimiento explícito: que sepa que la grabación se queda solo en la máquina local, no se sube a ningún lado, y para qué se usa. Probado con archivos sintéticos de humo (extracción + scoring + reporte funcionan de punta a punta); pendiente de que se llenen las carpetas reales.
 
 ## 5. Prueba de estrés manual (opcional, pero recomendada)
 

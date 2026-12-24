@@ -5,6 +5,8 @@ __pycache__/
 node_modules/
 dist/
 training/data/raw/
+training/data/known_voices/
+training/data/reports/known_voices_eval.md
 models/*.onnx
 *.egg-info/
 CLAUDE.md
