@@ -1,12 +1,12 @@
 # Publicar Crisantemo
 
-Corre en Pixilate desde el 2026-12-24, solo en `127.0.0.1:8142`. Será público en `crisantemo.remlam.dev` cuando se agregue la ruta en Cloudflare (ver abajo).
+Público en <https://crisantemo.remlam.dev> desde el 2026-12-24. Corre en Pixilate, en `127.0.0.1:8142`, y sale por Cloudflare Tunnel.
 
 ## Producción en Pixilate
 
 Vive en `~/srv/crisantemo`, dentro del WSL. Su `.env` lleva `CRISANTEMO_PORT=8142`, `PRIVACY_RESPONSIBLE` y `PRIVACY_CONTACT`. El puerto nunca se abre a la red: a internet sale por el túnel de Cloudflare que ya usan los demás proyectos.
 
-**Publicar.** En el panel de Cloudflare: Zero Trust > Networks > Tunnels > el túnel de `mapo.remlam.dev` > Published application routes > agregar `crisantemo.remlam.dev`, tipo HTTP, destino `127.0.0.1:8142`. Sin Access y sin crear el registro DNS a mano.
+**La ruta.** Ya existe; para rehacerla, en el panel de Cloudflare: Zero Trust > Networks > Tunnels > el túnel de `mapo.remlam.dev` > Published application routes > agregar `crisantemo.remlam.dev`, tipo HTTP, destino `127.0.0.1:8142`. Sin Access y sin crear el registro DNS a mano.
 
 **Actualizar**, desde `~/srv/crisantemo`:
 
@@ -97,16 +97,23 @@ Revisado sin hallazgos: secretos en el código o el historial de git, inyección
 - Un análisis: 0.2 a 1 s. Memoria: 571 MB el backend, 17 MB la página.
 - Sin salida a internet, disco de solo lectura y cero IP en los logs.
 
-## Antes de abrirla
+## Prueba del sitio público (2026-12-24)
+
+- Grabar y en vivo funcionan en Chrome a través de Cloudflare, sin errores ni peticiones a terceros.
+- HTTP redirige a HTTPS y las rutas internas responden 404.
+- El límite cuenta por la IP real de cada persona: tras 12 tomas responde 429, y otra IP sigue entrando. Mandar una IP falsa no lo evade.
+- Cero IP en los logs.
+
+## Antes de difundirla
 
 - [x] Construir y probar las imágenes de Docker en local (2026-12-24, ver abajo).
 - [x] Decidir dónde corre y cómo se entra: Pixilate, público y sin login.
 - [x] Definir por dónde pasa el audio: Cloudflare Tunnel, que descifra el tráfico en sus servidores y técnicamente podría ver el audio en tránsito. Lo dicen el aviso y la ventana de permiso.
-- [ ] Agregar la ruta en Cloudflare y comprobar desde fuera: modo en vivo, cabeceras y que los límites distingan a cada persona por su IP.
+- [x] Agregar la ruta en Cloudflare y comprobar desde fuera.
 - [ ] Confirmar responsable y domicilio del aviso. La ley pide identidad y domicilio (LFPDPPP, art. 15); hoy dice "RemLam" y la ciudad.
 - [ ] Que alguien con formación legal revise el aviso y el consentimiento. El art. 8 pide consentimiento expreso y por escrito para datos sensibles, con firma o un "mecanismo de autenticación"; un botón podría no bastar.
-- [ ] Comprobar desde un teléfono con datos móviles: grabar, en vivo, y que `/docs` y `/health` den 404.
-- [ ] Al abrirla a todo público: quitar `X-Robots-Tag` de `frontend/Caddyfile` y cambiar `frontend/public/robots.txt`.
+- [ ] Comprobar desde un teléfono con datos móviles: grabar y en vivo.
+- [ ] Para que aparezca en buscadores: quitar `X-Robots-Tag` de `frontend/Caddyfile` y cambiar `frontend/public/robots.txt`.
 
 No hay respaldo que configurar: el servidor no guarda datos.
 
