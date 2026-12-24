@@ -34,7 +34,8 @@ class StreamingSession:
         self._score_smoothed: float | None = None
 
     def add_chunk(self, pcm_int16_bytes: bytes) -> None:
-        """Agrega un pedazo de audio (Int16 little-endian mono) al buffer."""
+        """Agrega un pedazo de audio (Int16 little-endian mono) al buffer.
+        Lanza ValueError si los bytes no completan muestras de 16 bits."""
         chunk = np.frombuffer(pcm_int16_bytes, dtype=np.int16).astype(np.float64) / 32768.0
         self._buffer = np.concatenate([self._buffer, chunk])
         self._samples_since_last_analysis += len(chunk)

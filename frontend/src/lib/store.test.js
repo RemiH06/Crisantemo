@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { deleteSession, eraseEverything, getProfile, getSessions, saveSession, sessionsToCsv, updateProfile } from "./store.js";
+import { deleteSession, eraseEverything, getConsent, getProfile, getSessions, saveConsent, saveSession, sessionsToCsv, updateProfile } from "./store.js";
 
 const features = { f0_mean_hz: 180, f1_mean_hz: 500, f2_mean_hz: 1600, f3_mean_hz: 2700 };
 
@@ -20,6 +20,16 @@ describe("perfil", () => {
   it("ignora una meta que no existe", () => {
     localStorage.setItem("crisantemo:profile", '{"goal":"toString"}');
     expect(getProfile().goal).toBe("explorar");
+  });
+});
+
+describe("consentimiento", () => {
+  it("empieza sin aceptar y Borrar todo lo retira", () => {
+    expect(getConsent()).toBeNull();
+    saveConsent("2026-12-24");
+    expect(getConsent()).toBe("2026-12-24");
+    eraseEverything();
+    expect(getConsent()).toBeNull();
   });
 });
 

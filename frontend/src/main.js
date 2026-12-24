@@ -8,6 +8,7 @@ import { mountLive } from "./views/live.js";
 import { mountExercises } from "./views/exercises.js";
 import { mountGarden } from "./views/garden.js";
 import { mountSettings } from "./views/settings.js";
+import { mountPrivacy } from "./views/privacy.js";
 
 /** Cada vista es mount(root, params) y puede regresar una función de limpieza. */
 const ROUTES = {
@@ -17,6 +18,7 @@ const ROUTES = {
   ejercicios: { mount: mountExercises, title: "Ejercicios" },
   jardin: { mount: mountGarden, title: "Mi jardín" },
   ajustes: { mount: mountSettings, title: "Ajustes" },
+  privacidad: { mount: mountPrivacy, title: "Aviso de privacidad" },
 };
 
 const root = document.getElementById("app-content");

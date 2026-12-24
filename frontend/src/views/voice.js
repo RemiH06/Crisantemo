@@ -7,6 +7,7 @@ import { createLevelMeter } from "../audio/level.js";
 import { createRecorder, MicrophoneError } from "../audio/recorder.js";
 import { renderFeatureBars } from "../components/featureBars.js";
 import { createFlower } from "../components/flower.js";
+import { requestConsent } from "../components/consent.js";
 import { renderGoalPicker, wireGoalPicker } from "../components/goalPicker.js";
 import { animateScoreMeter, renderScoreMeter } from "../components/scoreMeter.js";
 import { renderVoiceMap } from "../components/voiceMap.js";
@@ -54,7 +55,7 @@ export function mountVoice(root, params) {
 
   function wireUpload() {
     const input = root.querySelector("#upload-input");
-    on("#upload-btn", () => input.click());
+    on("#upload-btn", () => requestConsent(root.querySelector(".actions"), () => input.click()));
     input?.addEventListener("change", () => {
       const file = input.files?.[0];
       if (file) analyze(file, file.name);
@@ -81,7 +82,7 @@ export function mountVoice(root, params) {
           ${renderGoalPicker("¿Qué percepción buscas?")}
         </div>
       </section>`);
-    on("#record-btn", startRecording);
+    on("#record-btn", () => requestConsent(root.querySelector(".actions"), startRecording));
     on("#phrase-btn", () => {
       phraseIndex = (phraseIndex + 1) % PHRASES.length;
       root.querySelector(".phrase").textContent = phrase();

@@ -8,6 +8,7 @@ import { DEFAULT_GOAL, GOALS } from "./voice.js";
 
 const PROFILE_KEY = "crisantemo:profile";
 const SESSIONS_KEY = "crisantemo:sessions";
+const CONSENT_KEY = "crisantemo:consent";
 const MAX_SESSIONS = 1000;
 const DEFAULT_PROFILE = { name: "", goal: DEFAULT_GOAL, autosave: false };
 
@@ -40,6 +41,15 @@ export function getProfile() {
 
 export function updateProfile(changes) {
   return write(PROFILE_KEY, { ...getProfile(), ...changes });
+}
+
+/** Versión del aviso de privacidad que la persona ya aceptó, o null. */
+export function getConsent() {
+  return read(CONSENT_KEY)?.version ?? null;
+}
+
+export function saveConsent(version) {
+  return write(CONSENT_KEY, { version, at: Date.now() });
 }
 
 function isSession(s) {

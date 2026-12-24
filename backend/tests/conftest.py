@@ -65,7 +65,7 @@ def register_switch_wav_bytes() -> bytes:
 
 @pytest.fixture
 def temp_file_spy(monkeypatch):
-    """Registra cada archivo temporal que crea app.audio.decode.decode_upload,
+    """Registra cada archivo temporal que crea app.audio.decode.decode_bytes,
     para poder verificar después que ninguno sobrevivió a la respuesta (ver
     docs/ETHICS_PRIVACY.md: el audio no se persiste)."""
     import tempfile

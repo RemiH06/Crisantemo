@@ -46,14 +46,16 @@ def normalize_amplitude(samples: np.ndarray, target_rms: float = TARGET_RMS) -> 
     return normalized
 
 
-def load_audio_mono(path_or_fileobj, target_sr: int = TARGET_SAMPLE_RATE) -> tuple[np.ndarray, int]:
+def load_audio_mono(
+    path_or_fileobj, target_sr: int = TARGET_SAMPLE_RATE, max_seconds: float | None = None
+) -> tuple[np.ndarray, int]:
     """Carga un archivo de audio (wav, mp3, ogg, webm, flac...) como mono float64,
     resampleado a target_sr y normalizado en amplitud (ver normalize_amplitude).
 
     Devuelve (samples, sample_rate). Lanza cualquier excepción de librosa tal
     cual si el archivo no se puede decodificar (audio corrupto o formato no
-    soportado ni por ffmpeg).
+    soportado ni por ffmpeg). max_seconds corta la lectura ahí; None lee todo.
     """
-    samples, sr = librosa.load(path_or_fileobj, sr=target_sr, mono=True)
+    samples, sr = librosa.load(path_or_fileobj, sr=target_sr, mono=True, duration=max_seconds)
     samples = normalize_amplitude(samples.astype(np.float64))
     return samples, sr

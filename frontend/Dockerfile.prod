@@ -1,0 +1,19 @@
+# Versión para publicar: archivos estáticos servidos por Caddy, que también
+# pasa /api al backend. El Dockerfile a secas es el servidor de desarrollo.
+FROM node:22.24.0-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
+COPY . .
+ARG VITE_PRIVACY_RESPONSIBLE=""
+ARG VITE_PRIVACY_CONTACT=""
+RUN npm test && npm run build
+
+FROM caddy:2.11.9-alpine
+# El binario trae permiso para usar puertos bajos. Aquí escucha en 8080 y, sin
+# ese permiso, puede correr con cero privilegios.
+RUN setcap -r /usr/bin/caddy
+COPY Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /app/dist /srv
+USER 1000:1000
+EXPOSE 8080

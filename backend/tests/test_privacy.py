@@ -16,13 +16,13 @@ def test_no_temp_file_survives_a_successful_analyze(client, sine_wav_bytes, temp
         files={"file": ("tone.wav", sine_wav_bytes, "audio/wav")},
     )
     assert response.status_code == 200
-    assert temp_file_spy, "se esperaba que decode_upload creara un archivo temporal"
+    assert temp_file_spy, "se esperaba que decode_bytes creara un archivo temporal"
     for path in temp_file_spy:
         assert not os.path.exists(path), f"el archivo temporal {path} no se borró"
 
 
 def test_no_temp_file_survives_a_rejected_analyze(client, silence_wav_bytes, temp_file_spy):
-    """El temporal se borra en decode_upload antes de que extract_features
+    """El temporal se borra en decode_bytes antes de que extract_features
     siquiera corra, así que debe limpiarse aunque el análisis se rechace
     después por voz insuficiente."""
     response = client.post(

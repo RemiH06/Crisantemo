@@ -66,15 +66,19 @@ Cada `suggestion.kind` es uno de `acierto` (verde, algo que ya va bien), `sugere
 | `400` | Archivo vacío, más grande de 20MB, decodifica a más de 2 minutos, o no se pudo decodificar como audio (formato no soportado, corrupto). |
 | `422` | Menos de `MIN_VOICED_SECONDS` (0.3s) de voz sonora detectada. |
 | `422` | La grabación mezcla dos registros de tono muy distintos (ej. empezar grave y cambiar a agudo a la mitad); el promedio no representaría a ninguna de las dos voces. Ver `shared/acoustic_features/features.py::_has_register_switch`. |
+| `429` | Más de 12 tomas por minuto desde la misma IP. Trae `Retry-After`. |
+| `503` | Todos los lugares de análisis siguieron ocupados 15 s. Trae `Retry-After`. |
 | `500` | Error inesperado del servidor. |
 
-El formato de error es el mismo para los tres casos: un solo campo `detail` con el mensaje completo ya redactado en tono de apoyo (no un código separado ni un campo por error), porque el frontend lo muestra tal cual sin reinterpretarlo (ver `frontend/src/api/client.js`).
+El formato de error es el mismo para todos los casos: un solo campo `detail` con el mensaje completo ya redactado en tono de apoyo (no un código separado ni un campo por error), porque el frontend lo muestra tal cual sin reinterpretarlo (ver `frontend/src/api/client.js`).
 
 ### `WS /api/v1/stream`
 
 Modo en vivo. Implementado (`backend/app/api/routes_stream.py` + `backend/app/streaming/session.py`); ver `docs/ARCHITECTURE.md` por qué se descartó Rust/WASM y se quedó todo del lado del backend (mismo `shared/acoustic_features`, cero riesgo de que diverja del análisis por REST).
 
 **Handshake**: el primer mensaje del cliente debe ser texto JSON `{"sample_rate": N}` (la frecuencia real de captura del navegador, normalmente 44100 o 48000, no hace falta que sea 16000). Si no llega así, el servidor cierra la conexión con código `1002`.
+
+**Cierres del servidor**: `1003` datos que no son audio, `1008` audio más rápido de lo que se habla, `1013` servidor lleno o demasiadas conexiones, `4000` media hora de sesión, `4001` 30 s sin audio. Si `Origin` es de otro sitio, rechaza la conexión con 403.
 
 **Después del handshake**: el cliente manda solo frames binarios, PCM Int16 mono little-endian, de forma continua (no hace falta que el cliente los trocee a un tamaño exacto). El servidor:
 
@@ -100,4 +104,4 @@ Healthcheck simple para Docker/orquestación. `200 OK` si el servicio está arri
 
 ### `GET /api/v1/model-info`
 
-Metadata del modelo cargado: versión, fecha de entrenamiento, métricas de evaluación relevantes (por ejemplo el peso combinado de features de F0 de `eval_v1.md`), para que el frontend o cualquier cliente pueda mostrar de qué modelo viene un score. Público, sin autenticación: no expone nada sensible (nombres de features y versión del modelo, no datos de ninguna persona), y el proyecto no tiene infraestructura de autenticación todavía. Si eso cambia (por ejemplo, al agregar historial de progreso por sesión), revisar esta decisión.
+Metadata del modelo cargado: versión, fecha de entrenamiento, métricas de evaluación relevantes (por ejemplo el peso combinado de features de F0 de `eval_v1.md`), para que el frontend o cualquier cliente pueda mostrar de qué modelo viene un score. Sin autenticación, y en la versión publicada Caddy no lo expone: no expone nada sensible (nombres de features y versión del modelo, no datos de ninguna persona), y el proyecto no tiene infraestructura de autenticación todavía. Si eso cambia (por ejemplo, al agregar historial de progreso por sesión), revisar esta decisión.

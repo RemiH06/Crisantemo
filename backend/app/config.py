@@ -15,6 +15,15 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:9000"
     log_level: str = "info"
 
+    # Límites (app/limits.py). Una toma tarda más de 6 s en grabarse y leerse:
+    # nadie que practica llega a 12 por minuto.
+    analyze_per_minute: int = 12
+    streams_per_minute: int = 10
+    max_streams: int = 8
+    max_streams_per_client: int = 3
+    analysis_slots: int = 2
+    analysis_wait_seconds: float = 15.0
+
     @property
     def cors_origins_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

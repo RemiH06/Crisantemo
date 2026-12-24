@@ -32,6 +32,16 @@ describe("analyzeAudio", () => {
     });
   });
 
+  it.each([429, 503])("relays how long to wait on %i", async (status) => {
+    mockFetchOnce({ ok: false, status, json: { detail: "Intenta de nuevo en 20 segundos." } });
+    await expect(analyzeAudio(new Blob(["fake"]))).rejects.toThrow("Intenta de nuevo en 20 segundos.");
+  });
+
+  it("explains the size limit when the proxy answers 413", async () => {
+    mockFetchOnce({ ok: false, status: 413, json: {} });
+    await expect(analyzeAudio(new Blob(["fake"]))).rejects.toThrow("20 MB");
+  });
+
   it("falls back to a generic message on 422 if the backend sent no detail", async () => {
     mockFetchOnce({ ok: false, status: 422, json: {} });
     await expect(analyzeAudio(new Blob(["fake"]))).rejects.toThrow(

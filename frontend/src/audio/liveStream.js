@@ -9,7 +9,15 @@
  */
 import { levelFromSamples } from "./level.js";
 
-const WS_BASE = import.meta.env.VITE_WS_BASE_URL || "ws://localhost:9001";
+const WS_BASE =
+  import.meta.env.VITE_WS_BASE_URL ||
+  (import.meta.env.PROD ? location.origin.replace(/^http/, "ws") : "ws://localhost:9001");
+// Códigos de cierre de backend/app/api/routes_stream.py.
+const CLOSE_MESSAGES = {
+  1013: "Hay muchas personas practicando ahora. Intenta de nuevo en un momento.",
+  4000: "Llevas media hora seguida. Descansa la voz y vuelve cuando quieras.",
+  4001: "Dejó de llegar audio de tu micrófono. Puedes empezar de nuevo.",
+};
 const BUFFER_SIZE = 4096;
 
 export class LiveStreamError extends Error {
@@ -57,7 +65,9 @@ export async function startLiveStream({ onUpdate, onError, onLevel }) {
   const ws = new WebSocket(`${WS_BASE}/api/v1/stream`);
   ws.binaryType = "arraybuffer";
 
+  let closedByUs = false;
   function cleanup() {
+    closedByUs = true;
     processor.onaudioprocess = null;
     processor.disconnect();
     source.disconnect();
@@ -95,7 +105,8 @@ export async function startLiveStream({ onUpdate, onError, onLevel }) {
     }
   });
   ws.addEventListener("close", (event) => {
-    if (!event.wasClean) onError?.(new LiveStreamError("Se perdió la conexión del modo en vivo."));
+    if (closedByUs) return;
+    onError?.(new LiveStreamError(CLOSE_MESSAGES[event.code] ?? "Se perdió la conexión. Puedes empezar de nuevo cuando quieras."));
   });
 
   processor.onaudioprocess = (event) => {

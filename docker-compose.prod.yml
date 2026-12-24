@@ -1,0 +1,81 @@
+# Versión para publicar. Se usa sola, no encima de docker-compose.yml:
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Solo escucha en esta máquina (127.0.0.1:9000). Cómo abrirla: docs/PUBLICAR.md.
+name: crisantemo-prod
+
+x-seguro: &seguro
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    options: { max-size: "5m", max-file: "2" }
+
+services:
+  backend:
+    <<: *seguro
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command:
+      - uvicorn
+      - app.main:app
+      - --host=0.0.0.0
+      - --port=9001
+      # Las dos juntas: sin el registro de accesos, uvicorn todavía escribe la
+      # IP al abrir un WebSocket si el nivel es info.
+      - --no-access-log
+      - --log-level=warning
+      - --no-server-header
+      - --ws-max-size=65536
+      - --limit-concurrency=100
+      # Confía en la IP que manda Caddy, el único que llega hasta aquí.
+      - --proxy-headers
+      - --forwarded-allow-ips=*
+    environment:
+      MODEL_PATH: /app/models/crisantemo_v1.joblib
+      FEATURE_SCHEMA_PATH: /app/models/feature_schema_v1.json
+      CORS_ORIGINS: ""
+      OMP_NUM_THREADS: "2"
+    volumes:
+      - ./models:/app/models:ro
+    # El audio que ffmpeg necesita como archivo vive en memoria, nunca en disco.
+    tmpfs: ["/tmp:size=256m,mode=1777,noexec,nosuid"]
+    networks: [interna] # sin salida a internet
+    mem_limit: 1536m
+    memswap_limit: 1536m
+    cpus: 2
+    pids_limit: 200
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9001/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+  web:
+    <<: *seguro
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        VITE_PRIVACY_RESPONSIBLE: ${PRIVACY_RESPONSIBLE:-}
+        VITE_PRIVACY_CONTACT: ${PRIVACY_CONTACT:-}
+    ports:
+      - "127.0.0.1:9000:8080"
+    tmpfs: ["/tmp:size=16m", "/data:size=1m", "/config:size=1m"]
+    networks: [interna, salida]
+    mem_limit: 128m
+    pids_limit: 100
+    depends_on:
+      backend: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  interna:
+    internal: true
+  salida:

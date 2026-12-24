@@ -1,0 +1,3 @@
+# Versión de prueba privada: nada se indexa. Ver docs/PUBLICAR.md al abrirla.
+User-agent: *
+Disallow: /

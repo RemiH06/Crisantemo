@@ -2,6 +2,7 @@
 import { LiveStreamError, startLiveStream } from "../audio/liveStream.js";
 import { createFlower } from "../components/flower.js";
 import { renderGoalPicker, wireGoalPicker } from "../components/goalPicker.js";
+import { requestConsent } from "../components/consent.js";
 import { createLiveGraph } from "../components/liveGraph.js";
 import { moveMapPoint, renderVoiceMap } from "../components/voiceMap.js";
 import { announce, escapeHtml } from "../lib/dom.js";
@@ -43,7 +44,7 @@ export function mountLive(root) {
         </div>
       </section>`;
     flower = createFlower(root.querySelector(".stage-flower"));
-    root.querySelector("#start-btn").addEventListener("click", start);
+    root.querySelector("#start-btn").addEventListener("click", () => requestConsent(root.querySelector(".actions"), start));
     wireGoalPicker(root);
   }
 
@@ -83,8 +84,8 @@ export function mountLive(root) {
           root.querySelector("#live-value").textContent = Math.round(data.score_smoothed);
           root.querySelector("#live-hint").textContent = `de 100, con ${Math.round(data.features.f0_mean_hz)} Hz de tono`;
         },
-        onError: () => {
-          if (mine === attempt) showReady("Se perdió la conexión. Puedes empezar de nuevo cuando quieras.");
+        onError: (err) => {
+          if (mine === attempt) showReady(err.message);
         },
       });
       if (mine !== attempt) {

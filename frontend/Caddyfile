@@ -1,0 +1,68 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+	# Los errores de Caddy incluyen la IP y el navegador de quien se conecta.
+	log default {
+		exclude http.log.error http.handlers.reverse_proxy
+	}
+	servers {
+		# El túnel vive en la red privada de Docker y trae la IP real.
+		trusted_proxies static private_ranges
+		client_ip_headers Cf-Connecting-Ip X-Forwarded-For
+		timeouts {
+			read_header 10s
+			read_body 60s
+			idle 2m
+		}
+	}
+}
+
+:8080 {
+	header {
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src blob:; connect-src 'self' ws://{host}:{port} wss://{host}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Permissions-Policy "microphone=(self), camera=(), geolocation=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy same-origin
+		Cross-Origin-Resource-Policy same-origin
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+	encode zstd gzip
+
+	# Solo lo que la página usa. /health, /docs y model-info no salen de aquí.
+	@analyze {
+		path /api/v1/analyze
+		method POST
+	}
+	handle @analyze {
+		request_body {
+			max_size 21MB
+		}
+		header Cache-Control no-store
+		reverse_proxy backend:9001 {
+			header_up X-Forwarded-For {client_ip}
+			header_down -Server
+		}
+	}
+	handle /api/v1/stream {
+		reverse_proxy backend:9001 {
+			header_up X-Forwarded-For {client_ip}
+			header_down -Server
+		}
+	}
+	handle /api/* {
+		respond 404
+	}
+	handle {
+		root * /srv
+		@versioned path /assets/*
+		header @versioned Cache-Control "public, max-age=31536000, immutable"
+		@page not path /assets/*
+		header @page Cache-Control no-cache
+		file_server
+	}
+}

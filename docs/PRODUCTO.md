@@ -24,7 +24,7 @@
 
 1. Revisión de los textos por una terapeuta de voz y prueba con 3 a 5 personas trans con metas distintas.
 2. Medir cuánto varía una misma persona entre tomas (`training/data/known_voices/`) para calibrar los umbrales de "casi igual", que hoy son estimados.
-3. Publicar: HTTPS (el micrófono lo exige fuera de localhost), aviso de privacidad, límite de peticiones por IP y build estático en vez del servidor de desarrollo de Vite.
+3. Publicar, primero solo por invitación. La versión está preparada; lo que falta decidir está en `docs/PUBLICAR.md`.
 4. Instalable como PWA.
 
 ## Riesgos

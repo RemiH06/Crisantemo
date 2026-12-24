@@ -68,6 +68,8 @@ El nombre viene del crisantemo, la flor que florece más tarde que las demás, e
    docker compose --profile training run --rm training python scripts/06_export_model.py
    ```
 
+La versión para publicar y su revisión de seguridad están en `docs/PUBLICAR.md`.
+
 ## Configuración y variables de entorno
 
 - `MODEL_PATH`: ruta al modelo serializado que carga el backend (por defecto `/app/models/crisantemo_v1.joblib`).

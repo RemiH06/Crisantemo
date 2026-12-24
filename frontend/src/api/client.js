@@ -2,7 +2,8 @@
  * Cliente del backend de análisis. Ver docs/API.md para el contrato de
  * POST /api/v1/analyze.
  */
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:9001";
+// Ya publicada, la API vive en el mismo dominio que la página.
+const API_BASE = import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? "" : "http://localhost:9001");
 
 export class AnalyzeError extends Error {
   constructor(message, status) {
@@ -32,16 +33,20 @@ export async function analyzeAudio(blob, filename = "grabacion.webm", goal = "ex
   }
 
   if (!response.ok) {
-    if (response.status === 422) {
+    if ([422, 429, 503].includes(response.status)) {
       // El backend ya redacta este mensaje en tono de apoyo (ver
       // shared/acoustic_features/features.py), así que se muestra tal cual
       // en vez de una versión genérica fija aquí que no distinguiría entre
       // "grabación muy corta" y "la grabación mezcla dos tonos distintos".
+      // En 429 y 503 dice cuánto esperar.
       const body = await response.json().catch(() => ({}));
       throw new AnalyzeError(
         body.detail || "No pudimos analizar esa grabación. Intenta de nuevo.",
         response.status,
       );
+    }
+    if (response.status === 413) {
+      throw new AnalyzeError("Ese archivo es muy grande. El límite es de 20 MB y 2 minutos.", response.status);
     }
     if (response.status === 400) {
       throw new AnalyzeError(
