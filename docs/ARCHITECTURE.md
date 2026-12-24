@@ -109,7 +109,7 @@ Sigue siendo JS vanilla con Vite. `app.js` (una sola máquina de estados) se div
 - `main.js`: rutas por hash. Cada vista es `mount(root, params)` y regresa su limpieza; así, salir de una vista siempre suelta el micrófono.
 - `views/`: portada, mi voz, en vivo, ejercicios, jardín, ajustes.
 - `lib/`: lógica sin interfaz (`voice.js`, `store.js`), donde están las pruebas.
-- `components/flower.js`: el crisantemo en canvas. Reacciona al nivel del micrófono y toma color del score. Su tamaño nunca depende del score, para que ninguna voz reciba una flor menor.
+- `components/flower.js` y `flowerRenderer.js`: el crisantemo, 340 pétalos con volumen y luz en WebGL sin dependencias. Un solo contexto compartido dibuja todas las flores y copia el resultado a canvas 2D; sin WebGL sale una flor de trazos con los mismos colores. En la portada se abre y respira; en las prácticas aparece abierta y solo se mueve con la voz, para no distraer. Toma color del score. `public/logo.svg` es la misma flor proyectada a vector, con 60 pétalos. Su tamaño nunca depende del score, para que ninguna voz reciba una flor menor.
 
 **Resonancia en un número.** El mapa usa el espaciado promedio entre formantes, `(F1/0.5 + F2/1.5 + F3/2.5) / 3`. Sobre los 4,925 clips reales da AUC 0.77, mejor que F2 (0.69) o F3 (0.74) por separado. Es una ayuda visual: el modelo sigue viendo las 12 features.
 

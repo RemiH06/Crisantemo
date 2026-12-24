@@ -75,7 +75,7 @@ export function mountHome(root) {
       </div>
     </section>`;
 
-  const flower = createFlower(root.querySelector(".hero-flower"), { tone: 1, followPointer: true, flag: true });
+  const flower = createFlower(root.querySelector(".hero-flower"), { hero: true });
   const map = root.querySelector(".example-map");
   const text = root.querySelector(".example-text");
   const buttons = [...root.querySelectorAll("[data-example]")];

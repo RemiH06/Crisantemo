@@ -47,7 +47,7 @@ export function mountVoice(root, params) {
   function show(html, { tone = 1, getLevel } = {}) {
     root.innerHTML = html;
     const canvas = root.querySelector(".stage-flower");
-    if (canvas) flower = createFlower(canvas, { tone, getLevel, rings: 9 });
+    if (canvas) flower = createFlower(canvas, { tone, getLevel });
   }
 
   const on = (selector, handler) => root.querySelector(selector)?.addEventListener("click", handler);

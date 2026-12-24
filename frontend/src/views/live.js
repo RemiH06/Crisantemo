@@ -42,7 +42,7 @@ export function mountLive(root) {
           <p class="note">El audio se analiza en el momento y no se guarda.</p>
         </div>
       </section>`;
-    flower = createFlower(root.querySelector(".stage-flower"), { rings: 9 });
+    flower = createFlower(root.querySelector(".stage-flower"));
     root.querySelector("#start-btn").addEventListener("click", start);
     wireGoalPicker(root);
   }
@@ -67,7 +67,7 @@ export function mountLive(root) {
           </div>
         </div>
       </section>`;
-    flower = createFlower(root.querySelector(".live-flower"), { tone: 0.5, getLevel: () => level, rings: 8 });
+    flower = createFlower(root.querySelector(".live-flower"), { tone: 0.5, getLevel: () => level });
     graph = createLiveGraph(root.querySelector("#live-graph"));
     root.querySelector("#stop-btn").addEventListener("click", () => showReady());
     announce("Modo en vivo iniciado.");
