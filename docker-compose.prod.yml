@@ -51,7 +51,8 @@ services:
       interval: 30s
       timeout: 5s
       retries: 5
-      start_period: 40s
+      start_period: 180s # incluye el calentamiento, ver warm_up en app/main.py
+      start_interval: 3s
 
   web:
     <<: *seguro
@@ -63,7 +64,7 @@ services:
         VITE_PRIVACY_CONTACT: ${PRIVACY_CONTACT:-}
     ports:
       - "127.0.0.1:9000:8080"
-    tmpfs: ["/tmp:size=16m", "/data:size=1m", "/config:size=1m"]
+    tmpfs: ["/tmp:size=16m", "/data:size=1m,uid=1000", "/config:size=1m,uid=1000"]
     networks: [interna, salida]
     mem_limit: 128m
     pids_limit: 100

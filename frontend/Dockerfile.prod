@@ -1,6 +1,8 @@
 # Versión para publicar: archivos estáticos servidos por Caddy, que también
 # pasa /api al backend. El Dockerfile a secas es el servidor de desarrollo.
-FROM node:22.24.0-alpine AS build
+# La misma versión de Node con la que se generó package-lock.json: otro npm
+# puede rechazarlo.
+FROM node:24.13.1-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts

@@ -25,6 +25,8 @@ docker compose -f docker-compose.prod.yml down
 
 Usa el puerto 9000, el mismo que el servidor de desarrollo: apaga ese antes.
 
+Tras construir o reiniciar tarda hasta minuto y medio en estar lista: el backend hace un análisis de calentamiento (`warm_up` en `backend/app/main.py`) para que la primera persona no espere.
+
 ## Límites
 
 En `backend/app/config.py`; se cambian con variables de entorno.
@@ -59,9 +61,17 @@ La cuenta vive en la memoria de un solo proceso. Con más de un worker habría q
 
 Revisado sin hallazgos: secretos en el código o el historial de git, inyección de HTML (lo único que escribe la persona es su nombre, y se escapa), ruta de archivos y peticiones a terceros.
 
+## Prueba en Docker (2026-12-24, Aerilate con el CPU ocupado)
+
+- Grabar y en vivo funcionan en Chrome con micrófono simulado, sin errores ni peticiones a terceros.
+- Mismas cifras que fuera de Docker para el mismo audio.
+- Sin root, sin privilegios, disco de solo lectura, sin salida a internet y sin tokens en el contenedor. Cero IP en los logs.
+- Un análisis: 1 a 1.5 s. Seis personas a la vez: entre 1.4 y 5.8 s.
+- Memoria: 335 MB el backend tras la carga, 18 MB la página.
+
 ## Antes de abrirla
 
-- [ ] Construir y probar las imágenes de Docker (la configuración se probó con Caddy y el backend corriendo sin Docker).
+- [x] Construir y probar las imágenes de Docker en local (2026-12-24, ver abajo).
 - [ ] Decidir dónde corre y cómo se entra. Primera etapa: solo personas invitadas.
 - [ ] **Definir por dónde pasa el audio.** Cloudflare Tunnel descifra el tráfico en sus servidores: técnicamente podría ver el audio en tránsito. Si se usa, hay que decirlo en `frontend/src/views/privacy.js` y subir `PRIVACY_VERSION`. Con Tailscale el cifrado es de punta a punta, pero cada persona necesita instalarlo.
 - [ ] Definir responsable, domicilio y contacto del aviso. La ley los exige (LFPDPPP, art. 15). Van en `.env` como `PRIVACY_RESPONSIBLE` y `PRIVACY_CONTACT`.
