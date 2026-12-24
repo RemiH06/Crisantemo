@@ -7,6 +7,8 @@
  * archivo de worklet aparte. Si esto da problemas reales, migrar a
  * AudioWorkletNode es el reemplazo correcto.
  */
+import { levelFromSamples } from "./level.js";
+
 const WS_BASE = import.meta.env.VITE_WS_BASE_URL || "ws://localhost:9001";
 const BUFFER_SIZE = 4096;
 
@@ -31,7 +33,7 @@ function floatTo16BitPCM(floatData) {
  * score_update ({score, score_smoothed, features}). Regresa una función de
  * limpieza que corta el micrófono y cierra la conexión.
  */
-export async function startLiveStream({ onUpdate, onError }) {
+export async function startLiveStream({ onUpdate, onError, onLevel }) {
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -97,8 +99,10 @@ export async function startLiveStream({ onUpdate, onError }) {
   });
 
   processor.onaudioprocess = (event) => {
+    const samples = event.inputBuffer.getChannelData(0);
+    onLevel?.(levelFromSamples(samples));
     if (ws.readyState !== WebSocket.OPEN) return;
-    const pcm16 = floatTo16BitPCM(event.inputBuffer.getChannelData(0));
+    const pcm16 = floatTo16BitPCM(samples);
     ws.send(pcm16.buffer);
   };
 

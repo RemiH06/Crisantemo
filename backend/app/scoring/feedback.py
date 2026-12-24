@@ -9,7 +9,12 @@ las sugerencias son generales y no reemplazan a un logopeda o coach de voz.
 
 from __future__ import annotations
 
+from typing import Literal
+
 from acoustic_features import AcousticFeatures
+
+# Qué percepción busca la persona. "explorar" = ninguna en particular.
+Goal = Literal["explorar", "femenina", "androgina", "masculina"]
 
 # Rango de referencia amplio y solo orientativo, para poder comparar en el
 # mensaje "tu tono por sí solo sugeriría X, pero tu resonancia pesa más".
@@ -39,36 +44,39 @@ def _score_band(score: float) -> str:
     return "una percepción mixta o andrógina"
 
 
-def build_feedback(score: float, features: AcousticFeatures) -> dict:
-    pitch_only = _pitch_only_reference(features.f0_mean_hz)
-    gap = score - pitch_only
+def _contrast_suggestions(gap: float, goal: Goal) -> list[dict]:
+    """Contraste tono/resonancia, leído según lo que la persona busca.
 
-    summary = f"Esta grabación puntuó {score:.1f}/100, {_score_band(score)}."
-    suggestions: list[dict] = []
+    El mismo contraste es un acierto para una meta y algo por trabajar para
+    otra, así que nunca se asume que "más femenino" es "mejor". Con metas
+    "androgina" y "explorar" solo se describe, no se califica.
+    """
+    if abs(gap) <= _PITCH_RESONANCE_GAP_THRESHOLD:
+        return []
 
-    if gap > _PITCH_RESONANCE_GAP_THRESHOLD:
-        suggestions.append(
-            {
-                "kind": "acierto",
-                "text": (
-                    "Tu tono por sí solo sugeriría un puntaje más bajo, pero tu resonancia "
-                    "(formantes) es lo que más está subiendo tu score. Es justo lo que "
-                    "Crisantemo busca medir: no hace falta forzar un tono más agudo si la "
-                    "resonancia ya está haciendo el trabajo."
-                ),
-            }
-        )
-    elif gap < -_PITCH_RESONANCE_GAP_THRESHOLD:
-        suggestions.append(
+    resonance_is_brighter = gap > 0
+
+    if goal == "femenina":
+        if resonance_is_brighter:
+            return [
+                {
+                    "kind": "acierto",
+                    "text": (
+                        "Tu tono por sí solo sugeriría un puntaje más bajo, pero tu resonancia "
+                        "(formantes) es lo que más está subiendo tu score. Es justo lo que "
+                        "Crisantemo busca medir: no hace falta forzar un tono más agudo si la "
+                        "resonancia ya está haciendo el trabajo."
+                    ),
+                }
+            ]
+        return [
             {
                 "kind": "problema",
                 "text": (
                     "Tu tono por sí solo sugeriría un puntaje más alto, pero tu resonancia "
                     "(formantes) todavía no lo acompaña."
                 ),
-            }
-        )
-        suggestions.append(
+            },
             {
                 "kind": "sugerencia",
                 "text": (
@@ -76,8 +84,62 @@ def build_feedback(score: float, features: AcousticFeatures) -> dict:
                     "(colocación de la voz más adelante, ejercicios de humming); forzar un "
                     "tono agudo sin ese trabajo puede cansar la voz sin mover mucho el score."
                 ),
+            },
+        ]
+
+    if goal == "masculina":
+        if resonance_is_brighter:
+            return [
+                {
+                    "kind": "problema",
+                    "text": (
+                        "Tu tono por sí solo sugeriría una percepción más masculina, pero tu "
+                        "resonancia (formantes) todavía suena más brillante."
+                    ),
+                },
+                {
+                    "kind": "sugerencia",
+                    "text": (
+                        "Antes de bajar más el tono, prueba dar más espacio: mandíbula suelta, "
+                        "garganta abierta y cuello sin tensión. Empujar la voz hacia abajo la "
+                        "cansa y mueve poco la percepción."
+                    ),
+                },
+            ]
+        return [
+            {
+                "kind": "acierto",
+                "text": (
+                    "Tu tono por sí solo sugeriría una percepción más femenina, pero tu "
+                    "resonancia (formantes) es lo que más está oscureciendo tu voz. No hace "
+                    "falta forzar un tono más grave si la resonancia ya está haciendo el trabajo."
+                ),
             }
-        )
+        ]
+
+    direction = "femenina" if resonance_is_brighter else "masculina"
+    return [
+        {
+            "kind": "sugerencia",
+            "text": (
+                f"Tu resonancia lleva la percepción hacia una voz más {direction} de lo que "
+                "sugeriría tu tono por sí solo. Son dos controles distintos: puedes mover uno "
+                "y dejar quieto el otro hasta encontrar la mezcla que te guste."
+            ),
+        }
+    ]
+
+
+def build_feedback(
+    score: float, features: AcousticFeatures, goal: Goal = "explorar"
+) -> dict:
+    pitch_only = _pitch_only_reference(features.f0_mean_hz)
+    gap = score - pitch_only
+
+    summary = f"Esta grabación puntuó {score:.1f}/100, {_score_band(score)}."
+    suggestions: list[dict] = []
+
+    suggestions.extend(_contrast_suggestions(gap, goal))
 
     if features.hnr_db < _LOW_HNR_DB:
         suggestions.append(

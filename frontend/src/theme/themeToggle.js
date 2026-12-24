@@ -29,7 +29,8 @@ export function initThemeToggle(buttonEl) {
 
   function applyTheme(isDark) {
     document.body.classList.toggle("dark", isDark);
-    buttonEl.textContent = isDark ? "◑ claro" : "◐ oscuro";
+    buttonEl.textContent = isDark ? "Claro" : "Oscuro";
+    buttonEl.setAttribute("aria-label", isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
   }
 }
 

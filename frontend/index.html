@@ -1,23 +1,42 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Crisantemo</title>
+  <meta name="description" content="Práctica de voz para personas trans: escucha por separado tu tono y tu resonancia, sin cuentas y sin guardar tu audio." />
+  <meta name="theme-color" content="#5BCEFA" />
+  <meta name="referrer" content="no-referrer" />
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   <link rel="preconnect" href="https://fonts.bunny.net" />
-  <link
-    href="https://fonts.bunny.net/css?family=plus-jakarta-sans:300,400,500,600,700&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700|young-serif:400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/src/styles/theme.css" />
 </head>
 <body>
-  <div class="asanoha-bg"></div>
-  <canvas id="disco-lights"></canvas>
+  <a class="skip-link" href="#app-content">Saltar al contenido</a>
+  <header class="topbar">
+    <a class="brand" href="#/" data-nav="" aria-label="Crisantemo, inicio"><img src="/logo.svg" alt="" width="34" height="34" /><span>Crisantemo</span></a>
+    <nav class="nav" aria-label="Principal">
+      <a href="#/voz" data-nav="voz">Mi voz</a>
+      <a href="#/vivo" data-nav="vivo">En vivo</a>
+      <a href="#/ejercicios" data-nav="ejercicios">Ejercicios</a>
+      <a href="#/jardin" data-nav="jardin">Mi jardín</a>
+    </nav>
+    <div class="tools">
+      <a class="tool" href="#/ajustes" data-nav="ajustes">Ajustes</a>
+      <button class="tool" id="theme-toggle" type="button">Oscuro</button>
+      <button class="tool exit" id="quick-exit" type="button" title="Cambia de página al instante (Esc dos veces)">Salir</button>
+    </div>
+  </header>
 
-  <div id="app" class="page"></div>
+  <div id="app-live-region" class="sr-only" aria-live="polite"></div>
+  <main id="app-content" tabindex="-1"></main>
 
+  <footer class="footer">
+    <p>Herramienta de práctica, no un diagnóstico ni una medida de quién eres. Código abierto bajo la licencia Hippocratic 3.0.</p>
+  </footer>
+
+  <noscript><p>Crisantemo necesita JavaScript para usar tu micrófono y dibujar los resultados.</p></noscript>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

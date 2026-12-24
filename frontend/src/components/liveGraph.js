@@ -1,22 +1,20 @@
 /**
  * Gráfica de línea en vivo del score suavizado. Canvas dibujado a mano, sin
- * librería de gráficas, mismo patrón que theme/discoLights.js.
+ * librería de gráficas.
  *
  * Dos suavizados distintos, no solo uno:
  * 1. La línea en sí es una curva (quadraticCurveTo por el punto medio entre
  *    cada par de puntos), no segmentos rectos con quiebres duros.
  * 2. Cada punto nuevo no salta de golpe a su valor real: hay un arreglo de
  *    valores "mostrados" que se acerca por easing exponencial al arreglo de
- *    valores "reales" cuadro a cuadro, mismo patrón que
- *    theme/discoLights.js (target + easing) pero aplicado a cada punto de
- *    la serie en vez de a un solo ángulo.
+ *    valores "reales" cuadro a cuadro.
  */
 const MAX_POINTS = 60;
 const EASE_FACTOR = 0.18;
 const EASE_EPSILON = 0.05;
 
 function accentColor() {
-  return getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#B0481F";
+  return getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#A3245C";
 }
 
 function prefersReducedMotion() {
@@ -64,9 +62,9 @@ export function createLiveGraph(canvas) {
     // Fondo con los mismos tres tramos que el medidor de score estático:
     // celeste/blanco/rosa, la escala del score, no decorativo.
     const bg = ctx.createLinearGradient(0, height, 0, 0);
-    bg.addColorStop(0, "rgba(91,206,250,0.12)");
-    bg.addColorStop(0.5, "rgba(255,255,255,0.05)");
-    bg.addColorStop(1, "rgba(245,169,184,0.12)");
+    bg.addColorStop(0, "rgba(91,206,250,0.45)");
+    bg.addColorStop(0.5, "rgba(254,251,253,0.25)");
+    bg.addColorStop(1, "rgba(245,169,184,0.45)");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
 

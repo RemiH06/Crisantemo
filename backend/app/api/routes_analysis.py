@@ -2,20 +2,22 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 
 from acoustic_features import InsufficientVoiceError, UnstableVoiceError, extract_features
 
 from app.audio.decode import InvalidAudioError, decode_upload
 from app.schemas import AnalyzeResponse, FeaturesOut, FeedbackOut, MetaOut
-from app.scoring.feedback import build_feedback
+from app.scoring.feedback import Goal, build_feedback
 from app.scoring.predictor import predict
 
 router = APIRouter()
 
 
 @router.post("/api/v1/analyze", response_model=AnalyzeResponse)
-async def analyze(request: Request, file: UploadFile = File(...)) -> AnalyzeResponse:
+async def analyze(
+    request: Request, file: UploadFile = File(...), goal: Goal = Form("explorar")
+) -> AnalyzeResponse:
     try:
         samples, sample_rate = await decode_upload(file)
     except InvalidAudioError as exc:
@@ -30,7 +32,7 @@ async def analyze(request: Request, file: UploadFile = File(...)) -> AnalyzeResp
 
     bundle = request.app.state.model_bundle
     prediction = predict(bundle, features)
-    feedback = build_feedback(prediction.score, features)
+    feedback = build_feedback(prediction.score, features, goal)
 
     feature_values = features.as_dict()
     feature_values.pop("voiced_seconds")

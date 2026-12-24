@@ -16,9 +16,10 @@ export class AnalyzeError extends Error {
  * Sube un audio (Blob) al backend y regresa el análisis completo.
  * Lanza AnalyzeError con un mensaje ya pensado para mostrarse tal cual.
  */
-export async function analyzeAudio(blob, filename = "grabacion.webm") {
+export async function analyzeAudio(blob, filename = "grabacion.webm", goal = "explorar") {
   const form = new FormData();
   form.append("file", blob, filename);
+  form.append("goal", goal);
 
   let response;
   try {

@@ -21,7 +21,8 @@ function friendlyPermissionMessage(err) {
 }
 
 /**
- * Pide permiso de micrófono y regresa un controlador { start, stop }.
+ * Pide permiso de micrófono y regresa un controlador { start, stop, cancel }.
+ * cancel() suelta el micrófono y descarta lo grabado.
  * stop() resuelve con el Blob grabado. Lanza MicrophoneError si no se pudo
  * obtener acceso al micrófono.
  */
@@ -45,6 +46,11 @@ export async function createRecorder() {
     start() {
       chunks.length = 0;
       recorder.start();
+    },
+    cancel() {
+      if (recorder.state !== "inactive") recorder.stop();
+      stream.getTracks().forEach((track) => track.stop());
+      chunks.length = 0;
     },
     stop() {
       return new Promise((resolve) => {

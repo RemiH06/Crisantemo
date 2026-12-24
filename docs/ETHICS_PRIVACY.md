@@ -14,7 +14,20 @@ Esto es principalmente una decisión de privacidad, no de rendimiento. La voz es
 
 **Ya verificado en código, no solo prometido**: `backend/tests/test_privacy.py` confirma que el único lugar del backend que toca disco (`app/audio/decode.py`, un archivo temporal que `ffmpeg`/`audioread` necesitan para decodificar formatos comprimidos) siempre se borra antes de que la respuesta salga, incluso cuando el análisis se rechaza después (voz insuficiente, registro de tono inestable) o el archivo es inválido. `grep` confirma que ningún otro archivo del backend escribe a disco. Sigue habiendo un límite honesto: no hay una prueba automática de que nada se filtre a logs (uvicorn no registra el cuerpo del request por default, pero eso es comportamiento por defecto de la librería, no algo que este proyecto configuró explícitamente ni probó).
 
-Cuando se construya la funcionalidad de "historial de progreso por sesión" (mencionada en README como próxima funcionalidad), el mismo principio aplica: lo que se guarda debe ser el score y el desglose de features de esa sesión, no el audio en sí. Si en algún momento se quiere ofrecer guardar el audio (por ejemplo, para que la persona pueda reescuchar su propia grabación), debe ser opt-in explícito por sesión, nunca comportamiento por defecto.
+### Historial ("Mi jardín")
+
+Desde la versión 0.2.0 hay un historial de sesiones, con estas reglas:
+
+- **Opcional.** No se escribe nada hasta que la persona presiona "Guardar en mi jardín" o activa el guardado automático en Ajustes.
+- **Local.** Vive en `localStorage` de ese navegador. No hay cuenta ni servidor que lo reciba.
+- **Sin audio.** Guarda fecha, score, medidas acústicas y ejercicio (`frontend/src/lib/store.js`, con prueba).
+- **Exportable y borrable** desde la interfaz.
+
+La toma anterior se puede volver a escuchar para compararla, pero solo existe en la memoria de esa pestaña y desaparece al cerrarla o recargarla.
+
+### Dispositivos compartidos
+
+Que alguien descubra que una persona practica su voz puede ponerla en riesgo. El botón Salir (o Esc dos veces) cambia la página por una neutra. No borra el historial del navegador, y la interfaz lo dice y sugiere una ventana privada, para no dar una falsa sensación de seguridad.
 
 ## Limitaciones del dataset de entrenamiento
 
@@ -26,7 +39,7 @@ El modelo se entrena sobre Mozilla Common Voice, que etiqueta a quien dona voz c
 
 El modelo actual (`models/crisantemo_v1.joblib`) se entrenó con dos datasets de [Mozilla Data Collective](https://mozilladatacollective.com) curados por "MDC Curators": subsets de Common Voice 26.0 en español mexicano, filtrados a audio ya validado por la comunidad (mínimo un upvote, cero downvotes) y separados por género autorreportado, bajo licencia CC0-1.0. Los términos de uso de esos datasets piden explícitamente no intentar identificar a las personas que grabaron los clips y no redistribuir el dataset; este proyecto respeta ambas cosas: `training/data/raw/` (el audio en sí) está en `.gitignore` y nunca se sube al repo, y lo que sí se versiona (`training/data/processed/`, con features acústicas ya extraídas) no incluye audio ni identificadores de las personas que hablan, solo mediciones numéricas por clip.
 
-**Limitación importante y sin resolver todavía:** Common Voice es voz leída de forma natural por voluntarios, nadie ahí está practicando deliberadamente cambiar su registro de voz. El caso de uso real de Crisantemo (alguien practicando separar tono de resonancia a propósito) casi no tiene representación en ese tipo de dataset, sin importar cuánto volumen se le meta; se confirmó esto probando con voz actuada real, donde el modelo se sigue dejando engañar por el tono en casos concretos (detalle técnico completo en `docs/TRAINING_REPRODUCTION.md` secciones 4.3-4.9 y `docs/ARCHITECTURE.md`). Esto es relevante aquí, en el documento de ética, y no solo en los documentos técnicos, porque es exactamente el tipo de usuario al que Crisantemo dice servir (alguien practicando su voz) el que más puede toparse con esta limitación. **Ya se comunica en la interfaz** (callout "Antes de empezar" en `frontend/src/app.js`, pantalla inicial), no solo queda documentado internamente; falta seguir mejorando el modelo en sí.
+**Limitación importante y sin resolver todavía:** Common Voice es voz leída de forma natural por voluntarios, nadie ahí está practicando deliberadamente cambiar su registro de voz. El caso de uso real de Crisantemo (alguien practicando separar tono de resonancia a propósito) casi no tiene representación en ese tipo de dataset, sin importar cuánto volumen se le meta; se confirmó esto probando con voz actuada real, donde el modelo se sigue dejando engañar por el tono en casos concretos (detalle técnico completo en `docs/TRAINING_REPRODUCTION.md` secciones 4.3-4.9 y `docs/ARCHITECTURE.md`). Esto es relevante aquí, en el documento de ética, y no solo en los documentos técnicos, porque es exactamente el tipo de usuario al que Crisantemo dice servir (alguien practicando su voz) el que más puede toparse con esta limitación. **Ya se comunica en la interfaz** (sección "Lo que el número no dice" en `frontend/src/views/home.js`, portada), no solo queda documentado internamente; falta seguir mejorando el modelo en sí.
 
 ## Riesgo de mal uso
 
@@ -38,4 +51,4 @@ Cómo responde el proyecto a esto, hasta ahora:
 - **Alcance del producto**: el proyecto no incluye, y no debe incluir sin discutirlo explícitamente antes, funcionalidades de identificación de hablantes (speaker identification/voiceprinting) ni de vinculación de un score con una identidad persistente más allá de una sesión de práctica local. Añadir algo así cambiaría el perfil de riesgo del proyecto y debe tratarse como una decisión de arquitectura mayor, no como una feature más.
 - **Transparencia del dataset**: la limitación de las etiquetas binarias de Common Voice se documenta abiertamente (ver arriba) para no dar una falsa impresión de objetividad o precisión del modelo.
 
-Esta sección debe revisarse cada vez que se agregue una funcionalidad nueva que toque identidad, almacenamiento de audio, o exportación de datos (por ejemplo, la app móvil o el historial de progreso mencionados en "próximas funcionalidades" del README).
+Esta sección debe revisarse cada vez que se agregue una funcionalidad nueva que toque identidad, almacenamiento de audio, o exportación de datos (por ejemplo, la app móvil mencionada en "próximas funcionalidades" del README).

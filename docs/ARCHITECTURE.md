@@ -81,7 +81,7 @@ También se descartó, por ahora, compilar `shared/acoustic_features` a WASM con
 **Implementación real:**
 
 - **Backend** (`backend/app/streaming/session.py` + `backend/app/api/routes_stream.py`, montado en `main.py`): `WS /api/v1/stream`. El cliente manda un handshake JSON (`{"sample_rate": N}`), luego frames binarios PCM Int16 mono continuos. `StreamingSession` mantiene una ventana deslizante de `WINDOW_SECONDS=2.5` con paso `STEP_SECONDS=1.2`, resamplea a 16kHz y normaliza amplitud igual que `/analyze`, corre `extract_features` sobre cada ventana, reusa `InsufficientVoiceError`/`UnstableVoiceError` (sin `webrtcvad` aparte) para saltarse ventanas sin voz sonora o con salto de registro, y suaviza el score con EMA (`EMA_ALPHA=0.35`) antes de mandar `score_update` por el socket. Protocolo completo documentado en `docs/API.md`.
-- **Frontend** (`frontend/src/audio/liveStream.js` + `frontend/src/components/liveGraph.js`, integrados en `app.js` como el estado `"live"`): captura con `ScriptProcessorNode` (no `AudioWorkletNode`, deprecado pero universal y sin archivo de worklet aparte), pasa por un `GainNode` en 0 para evitar eco, manda PCM Int16 por WebSocket. La gráfica es **canvas vanilla** (confirmado con el usuario, mismo patrón que `discoLights.js`), con el mismo degradado celeste/blanco/rosa del medidor estático como fondo, no decorativo.
+- **Frontend** (`frontend/src/audio/liveStream.js` + `frontend/src/components/liveGraph.js`, integrados en `views/live.js`): captura con `ScriptProcessorNode` (no `AudioWorkletNode`, deprecado pero universal y sin archivo de worklet aparte), pasa por un `GainNode` en 0 para evitar eco, manda PCM Int16 por WebSocket. La gráfica es **canvas vanilla** (confirmado con el usuario, mismo patrón que `discoLights.js`), con el mismo degradado celeste/blanco/rosa del medidor estático como fondo, no decorativo.
 - **Verificación**: `backend/tests/test_stream.py` (2 tests: flujo exitoso de `score_update`, rechazo de handshake inválido), suite completa de backend en 13/13. Validado además con un cliente Python real (`websockets`) contra el servidor corriendo de verdad por red: 3 `score_update` recibidos, score consistente para un tono estable de 180Hz. Frontend: build limpio (`npm run build`, 15 módulos), 15/15 tests de Vitest, dev server sirviendo todos los archivos nuevos con 200. **Sin probar todavía con micrófono real en navegador** (sin herramienta de navegador disponible en la sesión donde se construyó); pendiente que el usuario lo pruebe en `http://localhost:5173`.
 
 Sigue pendiente, no resuelto por esta implementación: si el modelo alguna vez se exporta a ONNX/WASM para correr completo en el cliente (la exportación a ONNX ya está listada como "próxima funcionalidad" en el README, pensada originalmente para móvil), eso reabriría la conversación de mover también la extracción de features al navegador.
@@ -101,3 +101,16 @@ El entorno donde se está construyendo este proyecto solo tiene acceso a los reg
 - No se puede hacer `docker compose build`/`up` (falla al intentar descargar la imagen base `python:3.11-slim`).
 
 La descarga del dataset real y el build/despliegue completo con Docker deben correrse en un entorno con internet completo (la máquina del usuario, un servidor, un runner de CI). El código está escrito para eso; aquí solo se valida la lógica de Python/JS de forma aislada (fuera de Docker) y la sintaxis de `docker-compose.yml`.
+
+## Frontend desde 0.2.0
+
+Sigue siendo JS vanilla con Vite. `app.js` (una sola máquina de estados) se dividió al crecer a seis pantallas:
+
+- `main.js`: rutas por hash. Cada vista es `mount(root, params)` y regresa su limpieza; así, salir de una vista siempre suelta el micrófono.
+- `views/`: portada, mi voz, en vivo, ejercicios, jardín, ajustes.
+- `lib/`: lógica sin interfaz (`voice.js`, `store.js`), donde están las pruebas.
+- `components/flower.js`: el crisantemo en canvas. Reacciona al nivel del micrófono y toma color del score. Su tamaño nunca depende del score, para que ninguna voz reciba una flor menor.
+
+**Resonancia en un número.** El mapa usa el espaciado promedio entre formantes, `(F1/0.5 + F2/1.5 + F3/2.5) / 3`. Sobre los 4,925 clips reales da AUC 0.77, mejor que F2 (0.69) o F3 (0.74) por separado. Es una ayuda visual: el modelo sigue viendo las 12 features.
+
+**Fondo anterior.** Las luces disco y el asanoha se retiraron: son la firma del tema `disco` de iroFactory. Siguen en el historial de git.

@@ -1,6 +1,6 @@
 # API
 
-`POST /api/v1/analyze`, `GET /health` y `GET /api/v1/model-info` ya están implementados en `backend/app/api/` y corresponden a lo descrito aquí. `WS /api/v1/stream` (modo en vivo) sigue siendo diseño planeado, Fase 4 no ha empezado.
+`POST /api/v1/analyze`, `GET /health` y `GET /api/v1/model-info` ya están implementados en `backend/app/api/` y corresponden a lo descrito aquí. `WS /api/v1/stream` (modo en vivo) también está implementado.
 
 ## Principios de diseño
 
@@ -14,7 +14,10 @@
 
 Sube un audio completo (multipart) y recibe el análisis.
 
-**Request**: multipart/form-data con el archivo de audio (webm/opus, wav, u otro formato soportado por `ffmpeg`/`soundfile`).
+**Request**: multipart/form-data con:
+
+- `file`: el audio (webm/opus, wav, u otro formato soportado por `ffmpeg`/`soundfile`).
+- `goal` (opcional): `explorar` (default), `femenina`, `androgina` o `masculina`. Solo cambia `feedback.suggestions`; el score se calcula igual para todas. Con `explorar` y `androgina` los consejos describen, no califican.
 
 **Response** (`200 OK`):
 
