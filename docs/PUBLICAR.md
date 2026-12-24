@@ -1,6 +1,27 @@
 # Publicar Crisantemo
 
-Hoy no está publicado. `docker-compose.prod.yml` levanta la versión final, pero solo escucha en `127.0.0.1:9000`.
+Corre en Pixilate desde el 2026-12-24, solo en `127.0.0.1:8142`. Será público en `crisantemo.remlam.dev` cuando se agregue la ruta en Cloudflare (ver abajo).
+
+## Producción en Pixilate
+
+Vive en `~/srv/crisantemo`, dentro del WSL. Su `.env` lleva `CRISANTEMO_PORT=8142`, `PRIVACY_RESPONSIBLE` y `PRIVACY_CONTACT`. El puerto nunca se abre a la red: a internet sale por el túnel de Cloudflare que ya usan los demás proyectos.
+
+**Publicar.** En el panel de Cloudflare: Zero Trust > Networks > Tunnels > el túnel de `mapo.remlam.dev` > Published application routes > agregar `crisantemo.remlam.dev`, tipo HTTP, destino `127.0.0.1:8142`. Sin Access y sin crear el registro DNS a mano.
+
+**Actualizar**, desde `~/srv/crisantemo`:
+
+```bash
+git pull
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+La primera copia llegó como archivo, no como clon: antes del primer `git pull` hay que cambiarla por un clon del repo y conservar el `.env`.
+
+**Despublicar:** borrar la ruta en Cloudflare, o `docker compose -f docker-compose.prod.yml down`, que apaga solo Crisantemo.
+
+**Revertir:** `git checkout <versión anterior>` y el mismo `up -d --build`. No hay base de datos que migrar.
+
+Al encenderse tarda hasta 4 minutos en atender. Si Pixilate se apaga, el sitio se cae.
 
 ## Qué cambia frente a desarrollo
 
@@ -69,12 +90,20 @@ Revisado sin hallazgos: secretos en el código o el historial de git, inyección
 - Un análisis: 1 a 1.5 s. Seis personas a la vez: entre 1.4 y 5.8 s.
 - Memoria: 335 MB el backend tras la carga, 18 MB la página.
 
+## Prueba en Pixilate (2026-12-24, por túnel SSH)
+
+- Grabar y en vivo funcionan en Chrome con micrófono simulado, sin errores ni peticiones a terceros.
+- `/health`, `/docs`, `/openapi.json`, `model-info` y `/.env` responden 404.
+- Un análisis: 0.2 a 1 s. Memoria: 571 MB el backend, 17 MB la página.
+- Sin salida a internet, disco de solo lectura y cero IP en los logs.
+
 ## Antes de abrirla
 
 - [x] Construir y probar las imágenes de Docker en local (2026-12-24, ver abajo).
-- [ ] Decidir dónde corre y cómo se entra. Primera etapa: solo personas invitadas.
-- [ ] **Definir por dónde pasa el audio.** Cloudflare Tunnel descifra el tráfico en sus servidores: técnicamente podría ver el audio en tránsito. Si se usa, hay que decirlo en `frontend/src/views/privacy.js` y subir `PRIVACY_VERSION`. Con Tailscale el cifrado es de punta a punta, pero cada persona necesita instalarlo.
-- [ ] Definir responsable, domicilio y contacto del aviso. La ley los exige (LFPDPPP, art. 15). Van en `.env` como `PRIVACY_RESPONSIBLE` y `PRIVACY_CONTACT`.
+- [x] Decidir dónde corre y cómo se entra: Pixilate, público y sin login.
+- [x] Definir por dónde pasa el audio: Cloudflare Tunnel, que descifra el tráfico en sus servidores y técnicamente podría ver el audio en tránsito. Lo dicen el aviso y la ventana de permiso.
+- [ ] Agregar la ruta en Cloudflare y comprobar desde fuera: modo en vivo, cabeceras y que los límites distingan a cada persona por su IP.
+- [ ] Confirmar responsable y domicilio del aviso. La ley pide identidad y domicilio (LFPDPPP, art. 15); hoy dice "RemLam" y la ciudad.
 - [ ] Que alguien con formación legal revise el aviso y el consentimiento. El art. 8 pide consentimiento expreso y por escrito para datos sensibles, con firma o un "mecanismo de autenticación"; un botón podría no bastar.
 - [ ] Comprobar desde un teléfono con datos móviles: grabar, en vivo, y que `/docs` y `/health` den 404.
 - [ ] Al abrirla a todo público: quitar `X-Robots-Tag` de `frontend/Caddyfile` y cambiar `frontend/public/robots.txt`.

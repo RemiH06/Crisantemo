@@ -1,6 +1,7 @@
 # Versión para publicar. Se usa sola, no encima de docker-compose.yml:
 #   docker compose -f docker-compose.prod.yml up -d --build
-# Solo escucha en esta máquina (127.0.0.1:9000). Cómo abrirla: docs/PUBLICAR.md.
+# Solo escucha en loopback (127.0.0.1:9000, o CRISANTEMO_PORT). A internet sale
+# por el túnel de Cloudflare de Pixilate: docs/PUBLICAR.md.
 name: crisantemo-prod
 
 x-seguro: &seguro
@@ -63,7 +64,7 @@ services:
         VITE_PRIVACY_RESPONSIBLE: ${PRIVACY_RESPONSIBLE:-}
         VITE_PRIVACY_CONTACT: ${PRIVACY_CONTACT:-}
     ports:
-      - "127.0.0.1:9000:8080"
+      - "127.0.0.1:${CRISANTEMO_PORT:-9000}:8080"
     tmpfs: ["/tmp:size=16m", "/data:size=1m,uid=1000", "/config:size=1m,uid=1000"]
     networks: [interna, salida]
     mem_limit: 128m

@@ -22,7 +22,7 @@ export function requestConsent(anchor, next) {
   anchor.insertAdjacentHTML(
     "afterend",
     `<div class="alert consent" role="group" aria-labelledby="consent-text">
-      <p id="consent-text">Para darte un resultado, tu voz viaja a nuestro servidor, se analiza en memoria y se olvida. No guardamos el audio. Tu voz es un dato sensible y tú decides. Los detalles están en el <a href="#/privacidad">aviso de privacidad</a>.</p>
+      <p id="consent-text">Para darte un resultado, tu voz viaja cifrada a nuestro servidor a través de Cloudflare, se analiza en memoria y se olvida. No guardamos el audio. Tu voz es un dato sensible y tú decides. Los detalles están en el <a href="#/privacidad">aviso de privacidad</a>.</p>
       <div class="actions">
         <button class="btn primary" type="button">Acepto que analicen mi voz</button>
         <button class="btn" type="button">Ahora no</button>
