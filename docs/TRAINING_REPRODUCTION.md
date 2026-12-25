@@ -306,6 +306,33 @@ Estructura nueva, **local únicamente, nunca se sube al repo** (`training/data/k
 
 Antes de grabar a alguien más que uno mismo, pedir su consentimiento explícito: que sepa que la grabación se queda solo en la máquina local, no se sube a ningún lado, y para qué se usa. Probado con archivos sintéticos de humo (extracción + scoring + reporte funcionan de punta a punta); pendiente de que se llenen las carpetas reales.
 
+## 4.17. Estabilidad del score dentro de una misma toma (`_dev_score_stability.py`)
+
+Medido el 2026-12-24 con 121 clips de Common Voice (val y test, 6 s o más ya sin silencio en las orillas). Se compara el inicio contra el final de la misma toma, sin traslape: misma voz, mismo micrófono, otras palabras.
+
+| Duración de cada pedazo | Diferencia mediana | 1 de cada 10 cambia más de | Cambia más de 10 puntos | Cruza el 50 |
+|---|---|---|---|---|
+| 1 s | 12.1 | 53.5 | 55% | 26% |
+| 1.5 s | 11.7 | 54.7 | 59% | 24% |
+| 2 s | 9.4 | 43.3 | 48% | 16% |
+| 3 s | 5.8 (IC 95%: 4.0 a 8.2) | 29.9 | 38% | 8% |
+
+- **Las voces intermedias son las menos estables.** A 3 s, si un pedazo da entre 20 y 80, el otro difiere 21 puntos de mediana (64 comparaciones). Con menos de 20 u 80 o más, unos 4.
+- **No es un error de cálculo.** Mover el corte 50 ms cambia 0.5 puntos de mediana.
+- **Promediar ventanas del mismo audio no ayuda** (mediana de 8.0 contra 5.8). Lo que ayuda es tener más voz.
+- **La resonancia es lo que más mueve el score** (mediana de 4.0, contra 2.6 de la calidad de voz, 2.1 del tono y 0.7 del brillo). Tiene sentido: las vocales de cada frase cambian los formantes.
+- **Los umbrales de "casi igual" del sitio eran muy estrechos.** Entre pedazos de 3 s, la diferencia mediana ya los pasaba: 1.25 semitonos (umbral: 1), 32 Hz de resonancia (umbral: 20) y 5.8 puntos (umbral: 5).
+
+Qué cambió en el producto:
+
+- `/analyze` pide al menos 2 s de voz sonora (unos 3 s hablando). En los ejercicios de frase corta, el sitio pide leerla dos veces.
+- La respuesta trae `score_low` y `score_high`: el score más y menos 1.4 en log-odds. Atina en 68% de las tomas (64% en test) y en 61% de las intermedias; por eso el texto dice "lo más probable" y no un porcentaje. Una voz en 50 recibe un rango de 20 a 80. No se angosta con tomas más largas porque no hay datos para sostenerlo.
+- "Casi igual" ahora cubre 2 semitonos, 60 Hz de resonancia y 18 puntos: tres de cada cuatro pares de la misma toma difieren menos.
+
+Para angostar el rango hacen falta varias tomas completas de las mismas personas.
+
+Límites: los dos pedazos dicen cosas distintas y el final de una frase suele bajar de tono, así que repetir la misma frase completa debería variar menos. No hay `client_id`, por lo que no se midió a la misma persona en días distintos ni tomas de más de 3 s por pedazo.
+
 ## 5. Prueba de estrés manual (opcional, pero recomendada)
 
 Para confirmar que el modelo usa resonancia y no solo pitch, se generaron cuatro voces sintéticas de control cruzando pitch y formantes en direcciones opuestas, y se les pidió el score al modelo crudo (antes de calibrar):

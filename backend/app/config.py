@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:9000"
     log_level: str = "info"
 
+    # Con menos voz que esto el score depende más de las palabras que de la
+    # persona (docs/TRAINING_REPRODUCTION.md, 4.17). Son unos 3 s hablando.
+    min_voiced_seconds: float = 2.0
+
     # Límites (app/limits.py). Una toma tarda más de 6 s en grabarse y leerse:
     # nadie que practica llega a 12 por minuto.
     analyze_per_minute: int = 12

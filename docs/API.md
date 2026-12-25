@@ -24,6 +24,8 @@ Sube un audio completo (multipart) y recibe el análisis.
 ```json
 {
   "score": 0,
+  "score_low": 0,
+  "score_high": 0,
   "confidence": 0,
   "features": {
     "f0_mean_hz": 0,
@@ -53,6 +55,8 @@ Sube un audio completo (multipart) y recibe el análisis.
 }
 ```
 
+`score_low` y `score_high` dicen dónde es más probable que caiga el score si la misma persona dice otra frase; atinan en 6 a 7 de cada 10 (`docs/TRAINING_REPRODUCTION.md`, 4.17). Con menos de 2 s de voz sonora responde `422` y pide leer la frase completa.
+
 Los nombres de `features` deben coincidir exactamente con `models/feature_schema_v1.json` y con `shared/acoustic_features.FEATURE_NAMES`; el backend valida este contrato al arrancar.
 
 Cada `suggestion.kind` es uno de `acierto` (verde, algo que ya va bien), `sugerencia` (azul, tip accionable), `advertencia` (amarillo, algo a tener en cuenta de la grabación, no del habla en sí) o `problema` (rojo, un desajuste real que vale la pena trabajar). Nunca es un veredicto de "aprobado/reprobado" (ver `docs/ETHICS_PRIVACY.md`); el frontend los pinta con símbolo + color en vez de una lista plana (`frontend/src/styles/theme.css`, clases `.suggestion-*`).
@@ -64,7 +68,7 @@ Cada `suggestion.kind` es uno de `acierto` (verde, algo que ya va bien), `sugere
 | Status | Causa |
 |---|---|
 | `400` | Archivo vacío, más grande de 20MB, decodifica a más de 2 minutos, o no se pudo decodificar como audio (formato no soportado, corrupto). |
-| `422` | Menos de `MIN_VOICED_SECONDS` (0.3s) de voz sonora detectada. |
+| `422` | Menos de 2 s de voz sonora (`min_voiced_seconds` en `backend/app/config.py`; en vivo basta con 0.3 s). |
 | `422` | La grabación mezcla dos registros de tono muy distintos (ej. empezar grave y cambiar a agudo a la mitad); el promedio no representaría a ninguna de las dos voces. Ver `shared/acoustic_features/features.py::_has_register_switch`. |
 | `429` | Más de 12 tomas por minuto desde la misma IP. Trae `Retry-After`. |
 | `503` | Todos los lugares de análisis siguieron ocupados 15 s. Trae `Retry-After`. |

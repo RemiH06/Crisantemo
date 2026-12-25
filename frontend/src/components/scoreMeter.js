@@ -6,11 +6,17 @@
 import { prefersReducedMotion } from "../lib/dom.js";
 import { GOALS } from "../lib/voice.js";
 
-export function renderScoreMeter(score, goal = "explorar") {
+/** range: [bajo, alto], dónde caería el score al cambiar de frase. */
+export function renderScoreMeter(score, goal = "explorar", range = null) {
   const clamped = Math.max(0, Math.min(100, score));
   const zone = GOALS[goal]?.zone;
   const goalMark = zone
     ? `<div class="score-meter-goal" style="left:${zone[0]}%;width:${zone[1] - zone[0]}%"><span>Tu meta</span></div>`
+    : "";
+  const [low, high] = (range ?? []).map(Math.round);
+  const rangeMark = range ? `<div class="score-meter-range" style="left:${low}%;width:${high - low}%"></div>` : "";
+  const rangeNote = range
+    ? `<p class="score-meter-note">El número cambia con las palabras. Con otra frase, lo más probable es que cayera entre ${low} y ${high}.</p>`
     : "";
   return `
     <div class="score-meter" data-target-score="${clamped}">
@@ -20,9 +26,11 @@ export function renderScoreMeter(score, goal = "explorar") {
       <span class="sr-only">Percepción: ${clamped.toFixed(0)} de 100, donde 0 es masculina y 100 es femenina.</span>
       <div class="score-meter-track" aria-hidden="true">
         ${goalMark}
+        ${rangeMark}
         <div class="score-meter-marker" style="left:${clamped}%"></div>
       </div>
       <div class="score-meter-ends" aria-hidden="true"><span>Masculina</span><span>Andrógina</span><span>Femenina</span></div>
+      ${rangeNote}
     </div>
   `;
 }

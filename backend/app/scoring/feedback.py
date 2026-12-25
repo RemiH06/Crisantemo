@@ -27,7 +27,7 @@ _PITCH_ONLY_CEILING_HZ = 260.0
 _PITCH_RESONANCE_GAP_THRESHOLD = 15.0
 
 _LOW_HNR_DB = 10.0
-_LOW_VOICED_SECONDS = 1.5
+_LOW_VOICED_SECONDS = 3.0
 
 
 def _pitch_only_reference(f0_mean_hz: float) -> float:
@@ -136,7 +136,7 @@ def build_feedback(
     pitch_only = _pitch_only_reference(features.f0_mean_hz)
     gap = score - pitch_only
 
-    summary = f"Esta grabación puntuó {score:.1f}/100, {_score_band(score)}."
+    summary = f"Esta grabación puntuó {score:.0f} de 100, {_score_band(score)}."
     suggestions: list[dict] = []
 
     suggestions.extend(_contrast_suggestions(gap, goal))

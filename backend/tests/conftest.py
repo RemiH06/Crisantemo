@@ -42,7 +42,7 @@ def client():
 
 @pytest.fixture
 def sine_wav_bytes() -> bytes:
-    duration_s = 1.5
+    duration_s = 3.0
     freq_hz = 150.0
     t = np.linspace(0, duration_s, int(SAMPLE_RATE * duration_s), endpoint=False)
     samples = 0.5 * np.sin(2 * np.pi * freq_hz * t)

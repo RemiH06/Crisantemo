@@ -48,23 +48,25 @@ export function isInGoal(score, goal) {
   return zone ? score >= zone[0] && score <= zone[1] : null;
 }
 
-/** Mensaje corto sobre la meta. Describe distancia, nunca aprueba o reprueba. */
-export function goalMessage(score, goal) {
+/** Mensaje corto sobre la meta. Describe distancia, nunca aprueba o reprueba.
+ *  range es [bajo, alto], lo que el score se mueve de una frase a otra. */
+export function goalMessage(score, goal, range = [score, score]) {
   const inside = isInGoal(score, goal);
   if (inside === null) return "";
   const name = GOALS[goal].label.toLowerCase();
   if (inside) return `Esta toma cae dentro de la zona ${name} que elegiste.`;
   const [low, high] = GOALS[goal].zone;
   const distance = Math.max(1, Math.round(score < low ? low - score : score - high));
-  return `Esta toma queda a ${distance} ${distance === 1 ? "punto" : "puntos"} de la zona ${name} que elegiste.`;
+  const reaches = range[0] <= high && range[1] >= low;
+  return `Esta toma queda a ${distance} ${distance === 1 ? "punto" : "puntos"} de la zona ${name} que elegiste${reaches ? ", y con otra frase podría caer dentro" : ""}.`;
 }
 
-// Por debajo de esto, dos tomas se describen como casi iguales. Son umbrales
-// prácticos, no medidos: falta calibrarlos con varias tomas de una misma
-// persona (training/data/known_voices/).
-const SAME_SEMITONES = 1;
-const SAME_RESONANCE_HZ = 20;
-const SAME_SCORE = 5;
+// Por debajo de esto, dos tomas se describen como casi iguales. Tres de cada
+// cuatro pares de pedazos de una misma toma difieren menos (121 voces reales,
+// docs/TRAINING_REPRODUCTION.md, 4.17): un cambio mayor ya no parece azar.
+const SAME_SEMITONES = 2;
+const SAME_RESONANCE_HZ = 60;
+const SAME_SCORE = 18;
 
 function describe(delta, threshold, up, down) {
   if (Math.abs(delta) < threshold) return "casi igual";

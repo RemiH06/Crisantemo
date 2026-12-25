@@ -32,4 +32,11 @@ describe("renderScoreMeter", () => {
     expect(renderScoreMeter(33, "androgina")).toContain("left:35%;width:30%");
     expect(renderScoreMeter(33, "explorar")).not.toContain("score-meter-goal");
   });
+
+  it("shows the range in words and on the track, and omits it when unknown", () => {
+    const html = renderScoreMeter(58, "explorar", [25.4, 84.6]);
+    expect(html).toContain("entre 25 y 85");
+    expect(html).toContain("left:25%;width:60%");
+    expect(renderScoreMeter(58)).not.toContain("score-meter-range");
+  });
 });

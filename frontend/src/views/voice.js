@@ -20,6 +20,10 @@ import { compareTakes, goalMessage } from "../lib/voice.js";
 // El servidor rechaza audios de más de 2 minutos (backend/app/audio/decode.py).
 const MAX_RECORDING_SECONDS = 110;
 
+// Una frase más corta, leída una vez, puede no juntar los 2 s de voz que pide
+// el servidor (min_voiced_seconds en backend/app/config.py).
+const SHORT_PHRASE = 70;
+
 // La toma anterior vive en memoria de la pestaña para poder escucharla junto
 // a la nueva. Al cerrar o recargar, desaparece.
 let lastTake = null;
@@ -72,7 +76,7 @@ export function mountVoice(root, params) {
         <div class="stage-side"><canvas class="stage-flower" aria-hidden="true"></canvas></div>
         <div class="stage-main">
           <h1>${exercise ? exercise.title : "Mi voz"}</h1>
-          <p>Lee esto en voz alta, con calma, en un lugar silencioso.</p>
+          <p>Lee esto ${exercise && exercise.phrase.length < SHORT_PHRASE ? "dos veces seguidas" : "completo"}, en voz alta y con calma, en un lugar silencioso.</p>
           <blockquote class="phrase swap">${(exercise ? [exercise.phrase] : PHRASES).map((text) => `<span>${text}</span>`).join("")}</blockquote>
           <div class="actions">
             <button class="btn primary" id="record-btn" type="button">Grabar</button>
@@ -180,20 +184,21 @@ export function mountVoice(root, params) {
   function showResult(result, blob, goal) {
     release();
     const { score, features, feedback } = result;
+    const range = [result.score_low, result.score_high];
     const previous = lastTake;
     lastTake = { score, features, url: URL.createObjectURL(blob) };
     const { autosave } = getProfile();
     const saved = autosave && saveSession({ score, features, exercise: exercise?.id });
     const points = [{ features, label: "Esta toma", current: true }];
     if (previous) points.unshift({ features: previous.features, label: "Anterior" });
-    const message = goalMessage(score, goal);
+    const message = goalMessage(score, goal, range);
 
     show(
       `<section class="wrap stage">
         <div class="stage-side"><canvas class="stage-flower" aria-hidden="true"></canvas></div>
         <div class="stage-main">
           <h1>Así se percibe esta toma</h1>
-          ${renderScoreMeter(score, goal)}
+          ${renderScoreMeter(score, goal, range)}
           <p>${message || escapeHtml(feedback.summary)}</p>
           <div class="actions">
             <button class="btn primary" id="again-btn" type="button">Grabar otra</button>
@@ -234,7 +239,7 @@ export function mountVoice(root, params) {
       { tone: score / 100 },
     );
     animateScoreMeter(root);
-    announce(`Resultado listo: ${Math.round(score)} de 100. ${message}`);
+    announce(`Resultado listo: ${Math.round(score)} de 100, con otra frase entre ${Math.round(range[0])} y ${Math.round(range[1])}. ${message}`);
     on("#again-btn", showReady);
     wireSave(root.querySelector(".save-slot"), { score, features }, Boolean(saved));
     // La grabación de hace dos tomas ya no se puede escuchar desde ningún lado.

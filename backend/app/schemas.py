@@ -51,6 +51,10 @@ class FeedbackOut(BaseModel):
 
 class AnalyzeResponse(BaseModel):
     score: float = Field(ge=0, le=100)
+    # Dónde es más probable que caiga el score si la misma persona dice otra
+    # frase (atina en 6 a 7 de cada 10). Ver SCORE_SPREAD_LOGIT en scoring/predictor.py.
+    score_low: float = Field(ge=0, le=100)
+    score_high: float = Field(ge=0, le=100)
     # Qué tan lejos está el score del punto medio (50), normalizado a 0-1.
     # 0 = el modelo está tan inseguro como pueda estar, 1 = tan seguro como pueda estar.
     # No es una medida de qué tan "correcta" es la puntuación, solo de qué tan

@@ -26,6 +26,10 @@ describe("metas", () => {
     expect(goalMessage(80, "androgina")).toContain("a 15 puntos");
     expect(goalMessage(80, "explorar")).toBe("");
   });
+  it("avisa cuando la meta queda dentro de lo que se mueve el número", () => {
+    expect(goalMessage(56, "femenina", [24, 84])).toContain("con otra frase podría caer dentro");
+    expect(goalMessage(10, "femenina", [3, 31])).not.toContain("con otra frase");
+  });
 });
 
 describe("compareTakes", () => {
@@ -38,5 +42,12 @@ describe("compareTakes", () => {
     expect(pitch.value).toBe("0.0 semitonos");
     expect(resonance.note).toBe("más brillante");
     expect(resonance.value).toBe("+100 Hz");
+  });
+  it("no anuncia como cambio lo que se mueve una misma voz", () => {
+    const notes = compareTakes(
+      { score: 50, features: features(150) },
+      { score: 62, features: features(150 * 2 ** (1.3 / 12), 1.04) },
+    ).map((d) => d.note);
+    expect(notes).toEqual(["casi igual", "casi igual", "casi igual"]);
   });
 });

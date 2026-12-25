@@ -7,6 +7,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from acoustic_features import InsufficientVoiceError, UnstableVoiceError, extract_features
 
 from app.audio.decode import InvalidAudioError, decode_bytes, read_upload
+from app.config import get_settings
 from app.limits import BusyError, Limits, client_key
 from app.schemas import AnalyzeResponse, FeaturesOut, FeedbackOut, MetaOut
 from app.scoring.feedback import Goal, build_feedback
@@ -33,6 +34,12 @@ async def analyze(
     def work(raw_bytes: bytes):
         samples, sample_rate = decode_bytes(raw_bytes, file.filename)
         features = extract_features(samples, sample_rate)
+        needed = get_settings().min_voiced_seconds
+        if features.voiced_seconds < needed:
+            raise InsufficientVoiceError(
+                f"Hace falta un poco más de voz: contamos {features.voiced_seconds:.1f} segundos "
+                f"y necesitamos al menos {needed:g}. Lee la frase completa, con calma."
+            )
         return features, predict(bundle, features)
 
     try:
@@ -56,6 +63,8 @@ async def analyze(
 
     return AnalyzeResponse(
         score=prediction.score,
+        score_low=prediction.low,
+        score_high=prediction.high,
         confidence=prediction.confidence,
         features=FeaturesOut(**feature_values),
         feedback=FeedbackOut(**feedback),

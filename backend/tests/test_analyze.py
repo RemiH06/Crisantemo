@@ -1,6 +1,11 @@
 from __future__ import annotations
 
+import numpy as np
+import pytest
+
 from acoustic_features import FEATURE_NAMES
+
+from conftest import SAMPLE_RATE, _wav_bytes
 
 
 def test_analyze_returns_score_in_range(client, sine_wav_bytes):
@@ -61,3 +66,25 @@ def test_analyze_rejects_overlong_duration(client, sine_wav_bytes, monkeypatch):
     )
     assert response.status_code == 400
     assert "dura" in response.json()["detail"].lower()
+
+
+def test_analyze_returns_a_range_around_the_score(client, sine_wav_bytes):
+    body = client.post("/api/v1/analyze", files={"file": ("t.wav", sine_wav_bytes, "audio/wav")}).json()
+    assert 0 <= body["score_low"] < body["score"] < body["score_high"] <= 100
+
+
+def test_score_range_is_wider_for_middling_voices():
+    from app.scoring.predictor import score_range
+
+    widths = {p: high - low for p in (0.0, 0.05, 0.5, 0.95, 1.0) for low, high in [score_range(p)]}
+    assert widths[0.5] > 2 * widths[0.05]
+    assert widths[0.05] == pytest.approx(widths[0.95])
+    assert widths[0.0] < 1 and widths[1.0] < 1
+
+
+def test_analyze_asks_for_more_voice_when_the_take_is_short(client):
+    t = np.linspace(0, 1.2, int(SAMPLE_RATE * 1.2), endpoint=False)
+    short = _wav_bytes(0.5 * np.sin(2 * np.pi * 150 * t))
+    response = client.post("/api/v1/analyze", files={"file": ("t.wav", short, "audio/wav")})
+    assert response.status_code == 422
+    assert "Lee la frase completa" in response.json()["detail"]
