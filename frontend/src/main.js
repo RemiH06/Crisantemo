@@ -1,6 +1,7 @@
 import "./styles/theme.css";
 import { announce } from "./lib/dom.js";
 import { initThemeToggle } from "./theme/themeToggle.js";
+import { initInstall } from "./lib/install.js";
 import { initQuickExit } from "./lib/quickExit.js";
 import { mountHome } from "./views/home.js";
 import { mountVoice } from "./views/voice.js";
@@ -48,6 +49,7 @@ function render() {
   firstRender = false;
 }
 
+initInstall(); // antes que nada: el navegador ofrece instalar una sola vez
 initThemeToggle(document.getElementById("theme-toggle"));
 initQuickExit(document.getElementById("quick-exit"));
 window.addEventListener("hashchange", render);

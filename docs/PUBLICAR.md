@@ -115,6 +115,10 @@ Revisado sin hallazgos: secretos en el código o el historial de git, inyección
 
 No hay respaldo que configurar: el servidor no guarda datos.
 
+## Instalable como app
+
+El sitio se puede instalar (`frontend/public/manifest.webmanifest`). Es opcional y solo se ofrece en Ajustes, con un aviso: el ícono puede exponer a quien practica a escondidas. No hay service worker a propósito: sin servidor no hay análisis, y una copia guardada podría dejar a alguien en una versión vieja. Los íconos son `frontend/public/logo.svg` sobre el celeste de la portada; si cambia el logo, hay que volver a exportarlos.
+
 ## Actualizar dependencias del backend
 
 ```bash

@@ -366,6 +366,12 @@ summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 10px
   .btn { max-width: 100%; padding: 8px 22px; white-space: normal; line-height: 1.25; }
   .brand span { display: none; } .tools .tool { padding: 0 14px; } }
 
+/* ── Instalada como app ────────────────────────────── */
+@media (display-mode: standalone) {
+  html { overscroll-behavior-y: contain; } /* jalar hacia abajo no recarga a media grabación */
+  .topbar { padding-top: calc(8px + env(safe-area-inset-top)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

@@ -1,7 +1,25 @@
 import { renderGoalPicker, wireGoalPicker } from "../components/goalPicker.js";
 import { announce, escapeHtml } from "../lib/dom.js";
 import { downloadCsv } from "../lib/download.js";
+import { currentInstallState, onInstallChange, promptInstall } from "../lib/install.js";
 import { eraseEverything, getProfile, getSessions, updateProfile } from "../lib/store.js";
+
+const INSTALL_STEPS = {
+  prompt: `<div class="actions"><button class="btn" id="install-btn" type="button">Instalar</button></div>`,
+  ios: `<p>En Safari, toca Compartir y luego «Agregar a inicio». La app guarda sus datos aparte: el jardín que ya tengas en Safari no se pasa.</p>`,
+  manual: `<p>Busca «Instalar» o «Agregar a la pantalla de inicio» en el menú de tu navegador. No todos lo ofrecen.</p>`,
+};
+
+function installHtml(state) {
+  if (state === "installed") {
+    return `<p>Ya la estás usando como app. El botón Salir cambia de página, pero Crisantemo sigue en la lista de apps abiertas: ciérrala también ahí.</p>
+    <p>Quitarla de tu teléfono puede dejar tus datos guardados: si no quieres que queden, usa antes Borrar todo.</p>`;
+  }
+  return `
+    <p>Se abre desde un ícono y a pantalla completa. Es el mismo sitio y también necesita internet.</p>
+    <p class="alert">Antes de instalarla: el ícono y el nombre Crisantemo quedan a la vista de quien use este dispositivo, también en la lista de apps abiertas. Tu navegador puede avisarle a su fabricante o mostrarla en otros dispositivos con tu misma cuenta.</p>
+    ${INSTALL_STEPS[state]}`;
+}
 
 export function mountSettings(root) {
   const profile = getProfile();
@@ -21,6 +39,9 @@ export function mountSettings(root) {
       <h2>Si compartes este dispositivo</h2>
       <p>Presiona Esc dos veces, o el botón Salir de arriba, para cambiar de página al instante. Eso no borra el historial del navegador: para no dejar rastro, usa una ventana privada.</p>
 
+      <h2>Tenerla como app</h2>
+      <div id="install-slot"></div>
+
       <h2>Tus datos</h2>
       <p>${count === 0 ? "No hay sesiones guardadas." : `Hay ${count} ${count === 1 ? "sesión guardada" : "sesiones guardadas"} en este navegador, sin audio.`} Nada de esto sale de aquí.</p>
       <div class="actions">
@@ -29,6 +50,13 @@ export function mountSettings(root) {
       </div>
       <p class="alert" id="settings-status" role="status" hidden></p>
     </section>`;
+
+  const slot = root.querySelector("#install-slot");
+  const showInstall = () => {
+    slot.innerHTML = installHtml(currentInstallState());
+    slot.querySelector("#install-btn")?.addEventListener("click", promptInstall);
+  };
+  showInstall();
 
   const status = root.querySelector("#settings-status");
   const save = (changes) => {
@@ -51,4 +79,5 @@ export function mountSettings(root) {
     mountSettings(root);
     announce(ok ? "Se borró todo." : "No se pudo borrar.");
   });
+  return onInstallChange(showInstall);
 }

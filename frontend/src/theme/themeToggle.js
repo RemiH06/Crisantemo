@@ -29,6 +29,9 @@ export function initThemeToggle(buttonEl) {
 
   function applyTheme(isDark) {
     document.body.classList.toggle("dark", isDark);
+    // La barra del teléfono toma el color del encabezado.
+    const bar = getComputedStyle(document.body).getPropertyValue("--hero").trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bar);
     buttonEl.textContent = isDark ? "Claro" : "Oscuro";
     buttonEl.setAttribute("aria-label", isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
   }
