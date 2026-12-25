@@ -347,7 +347,26 @@ Límites: los dos pedazos dicen cosas distintas y el final de una frase suele ba
 
 Sin filtros se gana poco en silencio y se pierde mucho con ruido leve: suben el brillo y los formantes medidos, y dos voces pasaron de 22 a 75 y de 6 a 63. En silencio los filtros casi no mueven F1 ni HNR (unos 6 Hz y 0.3 dB). Límites: pocas voces, un solo tipo de ruido y solo Chrome de escritorio; un teléfono puede filtrar distinto.
 
-**Pendiente que salió de aquí:** el ruido fuerte cambia el score de 10 a 16 puntos y el aviso no lo detecta (marcó 1 de 10 tomas con ruido y sin él).
+El ruido fuerte cambia el score de 10 a 16 puntos y este aviso no lo detecta (marcó 1 de 10 tomas con ruido y sin él); de eso se encarga 4.19.
+
+## 4.19. Aviso de ruido de fondo (`_dev_noise_limit.py`)
+
+`backend/app/audio/noise.py` mide los decibeles entre el 5% más fuerte de la toma (la voz) y el 5% más callado (las pausas), entre 80 y 7000 Hz. Por debajo de 39 dB el sitio avisa y no muestra el rango. El límite es el percentil 5 de 1489 voces reales de val y test: ahí marca 4.4% (66), y en ellas el modelo se equivoca 20% de las veces, contra 6% en el resto.
+
+Prueba con 16 voces reproducidas por el micrófono simulado de Chrome, con sus filtros puestos y ruido agregado:
+
+| | tomas marcadas | cambio medio del score |
+|---|---|---|
+| sin ruido agregado | 1 de 16 | 1.7 |
+| ventilador, 25 dB | 0 | 3.9 |
+| ventilador, 18 dB | 0 | 4.1 |
+| ventilador, 12 dB | 14 | 7.3 |
+| gente hablando, 20 dB | 3 | 4.0 |
+| gente hablando, 12 dB | 15 | 9.4 |
+
+`hnr_db` no sirve para esto: con el mismo criterio marcó 1 de 16 en todas las condiciones. Si más del 90% de la toma es voz (un tarareo) no hay pausas y no se avisa.
+
+Límites: ruido agregado en Chrome de escritorio, no cuartos reales ni teléfonos, y el modo en vivo no lo revisa.
 
 ## 5. Prueba de estrés manual (opcional, pero recomendada)
 

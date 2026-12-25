@@ -8,6 +8,7 @@ joblib>=1.4
 scikit-learn>=1.5
 lightgbm>=4.5
 numpy>=1.26
+scipy>=1.13
 
 # webrtcvad>=2.0.10 se agrega hasta Fase 4 (VAD del modo streaming); Fase 2
 # no lo usa (extract_features ya filtra silencio con MIN_VOICED_SECONDS).

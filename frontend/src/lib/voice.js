@@ -61,9 +61,13 @@ export function goalMessage(score, goal, range = [score, score]) {
   return `Esta toma queda a ${distance} ${distance === 1 ? "punto" : "puntos"} de la zona ${name} que elegiste${reaches ? ", y con otra frase podría caer dentro" : ""}.`;
 }
 
-/** Aviso cuando el modelo conoce pocas tomas como esta. groups es `unfamiliar`
- *  de la API. La falla es del modelo, y así se dice. */
-export function unfamiliarMessage(groups = []) {
+/** Por qué tomar el número con reserva, o "" si no hace falta. Recibe la
+ *  respuesta de la API. El ruido va primero y solo: también puede ser lo que
+ *  volvió rara la toma. Si no hay ruido, la falla es del modelo, y así se dice. */
+export function cautionMessage({ noisy = false, unfamiliar: groups = [] }) {
+  if (noisy) {
+    return "Se oye ruido de fondo, y eso puede mover bastante este número. Si puedes, repite la toma en un lugar más callado o con el micrófono más cerca.";
+  }
   if (groups.length === 0) return "";
   const list = new Intl.ListFormat("es-MX", { type: "conjunction" }).format(groups);
   return `Toma este número con reserva: el modelo conoce pocas grabaciones como esta, por su ${list}. No es un problema de tu voz, es algo que al modelo le falta escuchar.`;

@@ -7,6 +7,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from acoustic_features import InsufficientVoiceError, UnstableVoiceError, extract_features
 
 from app.audio.decode import InvalidAudioError, decode_bytes, read_upload
+from app.audio.noise import is_noisy
 from app.config import get_settings
 from app.limits import BusyError, Limits, client_key
 from app.schemas import AnalyzeResponse, FeaturesOut, FeedbackOut, MetaOut
@@ -39,12 +40,13 @@ async def analyze(
         if features.voiced_seconds < needed:
             raise InsufficientVoiceError(
                 f"Hace falta un poco más de voz: contamos {features.voiced_seconds:.1f} segundos "
-                f"y necesitamos al menos {needed:g}. Lee la frase completa, con calma."
+                f"y necesitamos al menos {needed:g}. Lee la frase completa, con calma y en un lugar callado."
             )
-        return features, predict(bundle, features)
+        noisy = is_noisy(samples, sample_rate, features.voiced_seconds)
+        return features, predict(bundle, features), noisy
 
     try:
-        features, prediction = await limits.run(work, await read_upload(file))
+        features, prediction, noisy = await limits.run(work, await read_upload(file))
     except InvalidAudioError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except (InsufficientVoiceError, UnstableVoiceError) as exc:
@@ -67,6 +69,7 @@ async def analyze(
         score_low=prediction.low,
         score_high=prediction.high,
         unfamiliar=unfamiliar_groups(features),
+        noisy=noisy,
         confidence=prediction.confidence,
         features=FeaturesOut(**feature_values),
         feedback=FeedbackOut(**feedback),

@@ -59,6 +59,8 @@ class AnalyzeResponse(BaseModel):
     # Con alguna, el score y su rango son poco confiables: el sitio lo avisa y
     # no muestra el rango. Ver scoring/familiarity.py.
     unfamiliar: list[Literal["tono", "resonancia", "claridad", "brillo"]]
+    # Ruido de fondo suficiente para mover el score. Ver audio/noise.py.
+    noisy: bool
     # Qué tan lejos está el score del punto medio (50), normalizado a 0-1.
     # 0 = el modelo está tan inseguro como pueda estar, 1 = tan seguro como pueda estar.
     # No es una medida de qué tan "correcta" es la puntuación, solo de qué tan

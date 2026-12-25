@@ -15,7 +15,7 @@ import { findExercise } from "../content/exercises.js";
 import { PHRASES } from "../content/phrases.js";
 import { announce, escapeHtml, showOnly } from "../lib/dom.js";
 import { getProfile, saveSession } from "../lib/store.js";
-import { compareTakes, goalMessage, unfamiliarMessage } from "../lib/voice.js";
+import { cautionMessage, compareTakes, goalMessage } from "../lib/voice.js";
 
 // El servidor rechaza audios de más de 2 minutos (backend/app/audio/decode.py).
 const MAX_RECORDING_SECONDS = 110;
@@ -184,7 +184,7 @@ export function mountVoice(root, params) {
   function showResult(result, blob, goal) {
     release();
     const { score, features, feedback } = result;
-    const caution = unfamiliarMessage(result.unfamiliar);
+    const caution = cautionMessage(result);
     // Un rango angosto aparentaría una seguridad que aquí no hay.
     const range = caution ? undefined : [result.score_low, result.score_high];
     const previous = lastTake;
