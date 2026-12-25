@@ -10,6 +10,7 @@ from app.audio.decode import InvalidAudioError, decode_bytes, read_upload
 from app.config import get_settings
 from app.limits import BusyError, Limits, client_key
 from app.schemas import AnalyzeResponse, FeaturesOut, FeedbackOut, MetaOut
+from app.scoring.familiarity import unfamiliar_groups
 from app.scoring.feedback import Goal, build_feedback
 from app.scoring.predictor import predict
 
@@ -65,6 +66,7 @@ async def analyze(
         score=prediction.score,
         score_low=prediction.low,
         score_high=prediction.high,
+        unfamiliar=unfamiliar_groups(features),
         confidence=prediction.confidence,
         features=FeaturesOut(**feature_values),
         feedback=FeedbackOut(**feedback),

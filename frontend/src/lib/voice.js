@@ -61,6 +61,14 @@ export function goalMessage(score, goal, range = [score, score]) {
   return `Esta toma queda a ${distance} ${distance === 1 ? "punto" : "puntos"} de la zona ${name} que elegiste${reaches ? ", y con otra frase podría caer dentro" : ""}.`;
 }
 
+/** Aviso cuando el modelo conoce pocas tomas como esta. groups es `unfamiliar`
+ *  de la API. La falla es del modelo, y así se dice. */
+export function unfamiliarMessage(groups = []) {
+  if (groups.length === 0) return "";
+  const list = new Intl.ListFormat("es-MX", { type: "conjunction" }).format(groups);
+  return `Toma este número con reserva: el modelo conoce pocas grabaciones como esta, por su ${list}. No es un problema de tu voz, es algo que al modelo le falta escuchar.`;
+}
+
 // Por debajo de esto, dos tomas se describen como casi iguales. Tres de cada
 // cuatro pares de pedazos de una misma toma difieren menos (121 voces reales,
 // docs/TRAINING_REPRODUCTION.md, 4.17): un cambio mayor ya no parece azar.

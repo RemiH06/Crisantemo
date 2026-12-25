@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareTakes, goalMessage, isInGoal, resonanceHz } from "./voice.js";
+import { compareTakes, goalMessage, isInGoal, resonanceHz, unfamiliarMessage } from "./voice.js";
 
 const features = (f0, scale = 1) => ({
   f0_mean_hz: f0, f1_mean_hz: 500 * scale, f2_mean_hz: 1500 * scale, f3_mean_hz: 2500 * scale,
@@ -49,5 +49,13 @@ describe("compareTakes", () => {
       { score: 62, features: features(150 * 2 ** (1.3 / 12), 1.04) },
     ).map((d) => d.note);
     expect(notes).toEqual(["casi igual", "casi igual", "casi igual"]);
+  });
+});
+
+describe("unfamiliarMessage", () => {
+  it("nombra lo que el modelo no conoce y calla si conoce todo", () => {
+    expect(unfamiliarMessage([])).toBe("");
+    expect(unfamiliarMessage(undefined)).toBe("");
+    expect(unfamiliarMessage(["tono", "claridad"])).toContain("por su tono y claridad");
   });
 });

@@ -15,7 +15,7 @@ import { findExercise } from "../content/exercises.js";
 import { PHRASES } from "../content/phrases.js";
 import { announce, escapeHtml, showOnly } from "../lib/dom.js";
 import { getProfile, saveSession } from "../lib/store.js";
-import { compareTakes, goalMessage } from "../lib/voice.js";
+import { compareTakes, goalMessage, unfamiliarMessage } from "../lib/voice.js";
 
 // El servidor rechaza audios de más de 2 minutos (backend/app/audio/decode.py).
 const MAX_RECORDING_SECONDS = 110;
@@ -184,7 +184,9 @@ export function mountVoice(root, params) {
   function showResult(result, blob, goal) {
     release();
     const { score, features, feedback } = result;
-    const range = [result.score_low, result.score_high];
+    const caution = unfamiliarMessage(result.unfamiliar);
+    // Un rango angosto aparentaría una seguridad que aquí no hay.
+    const range = caution ? undefined : [result.score_low, result.score_high];
     const previous = lastTake;
     lastTake = { score, features, url: URL.createObjectURL(blob) };
     const { autosave } = getProfile();
@@ -199,6 +201,7 @@ export function mountVoice(root, params) {
         <div class="stage-main">
           <h1>Así se percibe esta toma</h1>
           ${renderScoreMeter(score, goal, range)}
+          ${caution ? `<p class="alert">${caution}</p>` : ""}
           <p>${message || escapeHtml(feedback.summary)}</p>
           <div class="actions">
             <button class="btn primary" id="again-btn" type="button">Grabar otra</button>
@@ -239,7 +242,7 @@ export function mountVoice(root, params) {
       { tone: score / 100 },
     );
     animateScoreMeter(root);
-    announce(`Resultado listo: ${Math.round(score)} de 100, con otra frase entre ${Math.round(range[0])} y ${Math.round(range[1])}. ${message}`);
+    announce(`Resultado listo: ${Math.round(score)} de 100${range ? `, con otra frase entre ${Math.round(range[0])} y ${Math.round(range[1])}` : ""}. ${caution} ${message}`);
     on("#again-btn", showReady);
     wireSave(root.querySelector(".save-slot"), { score, features }, Boolean(saved));
     // La grabación de hace dos tomas ya no se puede escuchar desde ningún lado.

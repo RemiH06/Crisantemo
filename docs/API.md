@@ -26,6 +26,7 @@ Sube un audio completo (multipart) y recibe el análisis.
   "score": 0,
   "score_low": 0,
   "score_high": 0,
+  "unfamiliar": [],
   "confidence": 0,
   "features": {
     "f0_mean_hz": 0,
@@ -56,6 +57,8 @@ Sube un audio completo (multipart) y recibe el análisis.
 ```
 
 `score_low` y `score_high` dicen dónde es más probable que caiga el score si la misma persona dice otra frase; atinan en 6 a 7 de cada 10 (`docs/TRAINING_REPRODUCTION.md`, 4.17). Con menos de 2 s de voz sonora responde `422` y pide leer la frase completa.
+
+`unfamiliar` lista los grupos de medidas (`tono`, `resonancia`, `claridad`, `brillo`) que se salen de casi todas las voces reales con las que aprendió el modelo. Si trae alguno, el score y su rango son poco confiables; el sitio lo avisa y no muestra el rango.
 
 Los nombres de `features` deben coincidir exactamente con `models/feature_schema_v1.json` y con `shared/acoustic_features.FEATURE_NAMES`; el backend valida este contrato al arrancar.
 

@@ -333,6 +333,22 @@ Para angostar el rango hacen falta varias tomas completas de las mismas personas
 
 Límites: los dos pedazos dicen cosas distintas y el final de una frase suele bajar de tono, así que repetir la misma frase completa debería variar menos. No hay `client_id`, por lo que no se midió a la misma persona en días distintos ni tomas de más de 3 s por pedazo.
 
+## 4.18. Tomas que el modelo no conoce, y los filtros del micrófono
+
+**Aviso.** El modelo contesta con la misma seguridad ante una toma que nunca oyó. `backend/app/scoring/familiarity.py` guarda los percentiles 0.25 y 99.75 de cada medida en las voces reales de train (sin `f0_range_semitones`, que se dispara con un solo salto del detector). En val y test (1489 voces) marcan 4.6% de las tomas (69); ahí el modelo se equivoca 20% de las veces, contra 6% en el resto. El sitio avisa y no muestra el rango. Al reentrenar hay que recalcular los límites con `training/scripts/_dev_familiarity_limits.py`.
+
+**Los filtros del micrófono se quedan.** La idea era pedir el micrófono sin cancelación de eco, supresión de ruido ni volumen automático, porque podrían alterar las medidas. Se reprodujeron 10 voces de val y test (5 s cada una) por el micrófono simulado de Chrome, con ruido rosa agregado, y se comparó cada score con el del audio original. Diferencia absoluta media, en puntos:
+
+| | sin ruido agregado | ruido leve (25 dB) | ruido fuerte (12 dB) |
+|---|---|---|---|
+| con los filtros del navegador (como está) | 5.5 | 4.2 | 14.1 |
+| sin filtros | 3.0 | 15.4 | 9.7 |
+| solo supresión de ruido | 4.2 | 7.6 | 16.4 |
+
+Sin filtros se gana poco en silencio y se pierde mucho con ruido leve: suben el brillo y los formantes medidos, y dos voces pasaron de 22 a 75 y de 6 a 63. En silencio los filtros casi no mueven F1 ni HNR (unos 6 Hz y 0.3 dB). Límites: pocas voces, un solo tipo de ruido y solo Chrome de escritorio; un teléfono puede filtrar distinto.
+
+**Pendiente que salió de aquí:** el ruido fuerte cambia el score de 10 a 16 puntos y el aviso no lo detecta (marcó 1 de 10 tomas con ruido y sin él).
+
 ## 5. Prueba de estrés manual (opcional, pero recomendada)
 
 Para confirmar que el modelo usa resonancia y no solo pitch, se generaron cuatro voces sintéticas de control cruzando pitch y formantes en direcciones opuestas, y se les pidió el score al modelo crudo (antes de calibrar):

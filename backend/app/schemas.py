@@ -55,6 +55,10 @@ class AnalyzeResponse(BaseModel):
     # frase (atina en 6 a 7 de cada 10). Ver SCORE_SPREAD_LOGIT en scoring/predictor.py.
     score_low: float = Field(ge=0, le=100)
     score_high: float = Field(ge=0, le=100)
+    # Medidas que se salen de las voces que conoce el modelo ([] si ninguna).
+    # Con alguna, el score y su rango son poco confiables: el sitio lo avisa y
+    # no muestra el rango. Ver scoring/familiarity.py.
+    unfamiliar: list[Literal["tono", "resonancia", "claridad", "brillo"]]
     # Qué tan lejos está el score del punto medio (50), normalizado a 0-1.
     # 0 = el modelo está tan inseguro como pueda estar, 1 = tan seguro como pueda estar.
     # No es una medida de qué tan "correcta" es la puntuación, solo de qué tan
